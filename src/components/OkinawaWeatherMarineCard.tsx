@@ -81,7 +81,15 @@ function getWaveAssessment(waveM: number): {
   };
 }
 
-export function OkinawaWeatherMarineCard() {
+interface OkinawaWeatherMarineCardProps {
+  dayWeatherHint?: string;
+  className?: string;
+}
+
+export function OkinawaWeatherMarineCard({
+  dayWeatherHint,
+  className = '',
+}: OkinawaWeatherMarineCardProps) {
   const [data, setData] = useState<WeatherMarineData | null>(() => {
     if (cachedWeatherMarine && Date.now() - cachedWeatherMarine.fetchedAt < CACHE_TTL_MS) {
       return cachedWeatherMarine;
@@ -174,7 +182,9 @@ export function OkinawaWeatherMarineCard() {
     : '';
 
   return (
-    <section className="rounded-3xl border border-[#bae6fd] bg-white px-4 py-3 shadow-[0_2px_10px_rgba(3,105,161,0.06)]">
+    <div
+      className={`rounded-2xl border border-[#e7e2d8] bg-white px-3.5 py-3 ${className}`}
+    >
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
@@ -182,39 +192,43 @@ export function OkinawaWeatherMarineCard() {
         className="flex w-full items-center justify-between gap-2 text-left"
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#e0f2fe] text-[#0369a1]">
-            <CloudSun className="h-4 w-4" />
+          <span className="shrink-0 text-[#0284c7]">
+            <CloudSun className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <h2 className="truncate text-[15px] font-extrabold text-[#0f293a]">
-              即時那霸天氣・慶良間海象
-            </h2>
-            <p className="truncate text-[12px] font-semibold text-[#57534e] tabular-nums">
+            <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-[#6b7280]">
+              <span>氣候 / 海況參考</span>
+              {waveAssess && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-extrabold leading-none ${waveAssess.toneClass}`}
+                >
+                  即時・{waveAssess.badge}
+                </span>
+              )}
+            </div>
+            <div className="mt-0.5 text-[14.5px] font-bold leading-snug text-[#0f293a]">
+              {dayWeatherHint ||
+                (data && weatherMeta
+                  ? `${weatherMeta.emoji} 那霸 ${data.naha.tempC}°C · 慶良間浪 ${data.kerama.waveHeightM}m`
+                  : '那霸天氣與慶良間海象')}
+            </div>
+            <div className="mt-0.5 truncate text-[11.5px] font-semibold text-[#0369a1] tabular-nums">
               {data && weatherMeta
-                ? `${weatherMeta.emoji} ${data.naha.tempC}°C · 浪 ${data.kerama.waveHeightM}m · 海溫 ${data.kerama.seaTempC}°C`
+                ? `即時：那霸 ${weatherMeta.emoji} ${data.naha.tempC}°C · 慶良間浪 ${data.kerama.waveHeightM}m · 海溫 ${data.kerama.seaTempC}°C`
                 : loading
-                ? '讀取那霸與慶良間實況中...'
-                : '點擊展開查看實況與 3 日海象預報'}
-            </p>
+                ? '讀取即時那霸天氣與慶良間海象...'
+                : '點擊展開查看即時海象與 3 日預報'}
+            </div>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          {waveAssess && (
-            <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${waveAssess.toneClass}`}
-            >
-              {waveAssess.badge}
-            </span>
-          )}
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#f4f0e8] text-[#57534e]">
-            <ChevronDown
-              className={`h-4 w-4 transition-transform duration-200 ${
-                isOpen ? 'rotate-180' : ''
-              }`}
-            />
-          </span>
-        </div>
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#f4f0e8] text-[#57534e]">
+          <ChevronDown
+            className={`h-4 w-4 transition-transform duration-200 ${
+              isOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </span>
       </button>
 
       {isOpen && (
@@ -339,6 +353,6 @@ export function OkinawaWeatherMarineCard() {
           ) : null}
         </div>
       )}
-    </section>
+    </div>
   );
 }

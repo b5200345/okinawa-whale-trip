@@ -6275,8 +6275,6 @@ export default function App() {
               )}
             </div>
 
-            <OkinawaWeatherMarineCard />
-
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
@@ -6359,19 +6357,10 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="col-span-2 flex min-w-0 items-center gap-2.5 rounded-2xl border border-[#e7e2d8] bg-white px-3.5 py-3">
-                <span className="shrink-0 text-[#0284c7]">
-                  <CloudSun className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <div className="text-[12px] font-medium text-[#6b7280]">
-                    氣候 / 海況參考
-                  </div>
-                  <div className="text-[15px] font-bold text-[#0f293a]">
-                    {currentDay.weather}
-                  </div>
-                </div>
-              </div>
+              <OkinawaWeatherMarineCard
+                dayWeatherHint={currentDay.weather}
+                className="col-span-2"
+              />
             </div>
 
             <section className="rounded-3xl border border-[#e7e2d8] bg-white p-4 shadow-[0_2px_10px_rgba(12,74,110,0.05)]">
