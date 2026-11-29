@@ -69,6 +69,11 @@ import {
   BookOpen,
   Eye,
 } from 'lucide-react';
+import { OkinawaWeatherMarineCard } from '@/src/components/OkinawaWeatherMarineCard';
+import {
+  RentalGearCard,
+  type MemberRentalSelection,
+} from '@/src/components/RentalGearCard';
 
 declare const __firebase_config: string | undefined;
 declare const __app_id: string | undefined;
@@ -152,6 +157,7 @@ interface ChecklistItem {
 interface MemberChecklistState {
   checked: Record<string, boolean>;
   custom: ChecklistItem[];
+  rental?: MemberRentalSelection;
 }
 
 interface MemberClaim {
@@ -924,13 +930,6 @@ const DEFAULT_CHECKLIST: ChecklistItem[] = [
   { id: 'tech-2', cat: '3C 與雜物', text: '運動相機／水下相機（充飽電、清記憶卡、檢查防水殼）' },
   { id: 'tech-3', cat: '3C 與雜物', text: '背包／登機箱、錢包、水瓶、收納袋、髒衣袋' },
   { id: 'tech-4', cat: '3C 與雜物', text: '個人常備藥、保健食品、家用鑰匙／行李箱鑰匙' },
-];
-
-const RENTAL_ITEMS = [
-  { name: '5mm 防寒衣', price: '¥1,000' },
-  { name: '船潛外套', price: '¥500' },
-  { name: '頭套背心', price: '¥500' },
-  { name: '蛙鞋（套腳蛙）', price: '¥500' },
 ];
 
 // ============================================================================
@@ -5673,6 +5672,80 @@ export default function App() {
     [user, checklistStorageKey]
   );
 
+  // 儲存個人租借裝備勾選與尺寸備註（同步寫入 member_checklists 供教練統整）
+  const handleSaveRental = useCallback(
+    async (selection: MemberRentalSelection): Promise<boolean> => {
+      if (!user || !myClaimedMember) return false;
+      const targetKey = `${activeGroupId}_${myClaimedMember.id}`;
+      const cur = checkData[targetKey] || { checked: {}, custom: [] };
+      const nextState: MemberChecklistState = {
+        ...cur,
+        rental: selection,
+      };
+      setCheckData((prev) => ({ ...prev, [targetKey]: nextState }));
+
+      if (!db) {
+        try {
+          const saved = JSON.parse(localStorage.getItem('okinawa_whale_checks_v1') || '{}');
+          saved[targetKey] = nextState;
+          localStorage.setItem('okinawa_whale_checks_v1', JSON.stringify(saved));
+        } catch {
+          // 忽略儲存限制
+        }
+        return true;
+      }
+
+      try {
+        const listRef = doc(
+          db,
+          'artifacts',
+          appId,
+          'public',
+          'data',
+          'member_checklists',
+          targetKey
+        );
+        await setDoc(listRef, nextState);
+        return true;
+      } catch (err) {
+        console.error('儲存租借裝備失敗:', err);
+        return false;
+      }
+    },
+    [user, myClaimedMember, activeGroupId, checkData]
+  );
+
+  const allGroupRentals = useMemo(() => {
+    const map: Record<string, MemberRentalSelection | undefined> = {};
+    Object.entries(checkData).forEach(([k, val]) => {
+      if (val?.rental) {
+        map[k] = val.rental;
+      }
+    });
+    return map;
+  }, [checkData]);
+
+  const coachMemberRealNames = useMemo(() => {
+    if (!isLockedCoach && !isCoachUnlocked) return {};
+    const map: Record<string, string | undefined> = {};
+    Object.entries(flights).forEach(([k, val]) => {
+      if (val?.realName) {
+        map[k] = val.realName;
+      }
+    });
+    return map;
+  }, [isLockedCoach, isCoachUnlocked, flights]);
+
+  const myRentalSelection = myClaimedMember
+    ? checkData[`${activeGroupId}_${myClaimedMember.id}`]?.rental
+    : undefined;
+
+  const rentalSubmittedCount = useMemo(
+    () =>
+      MEMBERS.filter((m) => Boolean(checkData[`${activeGroupId}_${m.id}`]?.rental)).length,
+    [checkData, activeGroupId]
+  );
+
   const toggleCheckItem = (itemId: string) => {
     if (!user) return;
     const cur = checkData[checklistStorageKey] || { checked: {}, custom: [] };
@@ -6202,6 +6275,8 @@ export default function App() {
               )}
             </div>
 
+            <OkinawaWeatherMarineCard />
+
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
@@ -6599,32 +6674,46 @@ export default function App() {
               </div>
             </CollapsibleInfoSection>
 
-            {/* 裝備租借費用（現場繳交日幣） */}
+            {/* 裝備租借費用（一鍵勾選試算＋教練統整表） */}
             <CollapsibleInfoSection
-              title="裝備租借費用"
-              subtitle="僅限一般蛙鞋（不可使用長蛙鞋）"
+              title="裝備租借試算＆登記"
+              subtitle="勾選項目自動試算日幣現金 · 僅限一般蛙鞋"
               subtitleClass="text-[#b45309]"
               icon={<Coins className="h-5 w-5" />}
               iconBgClass="bg-[#fef3c7] text-[#b45309]"
               borderClass="border-[#fde68a]"
               shadowClass="shadow-[0_2px_10px_rgba(217,119,6,0.08)]"
+              badge={
+                isLockedCoach || isCoachUnlocked ? (
+                  <span className="rounded-full bg-[#fef3c7] px-2.5 py-1 text-[11px] font-extrabold text-[#92400e]">
+                    👑 {rentalSubmittedCount}/{MEMBERS.length} 已填
+                  </span>
+                ) : myRentalSelection ? (
+                  <span className="rounded-full bg-[#dcfce7] px-2.5 py-1 text-[11px] font-extrabold text-[#15803d]">
+                    ✓ 已登記
+                  </span>
+                ) : undefined
+              }
               isOpen={openInfoSections.rental}
               onToggle={() => toggleInfoSection('rental')}
             >
-              <div className="divide-y divide-[#f4f0e8] rounded-2xl bg-[#faf7f2] px-3.5 py-1 text-[14.5px]">
-                {RENTAL_ITEMS.map((item) => (
-                  <div key={item.name} className="flex items-center justify-between py-2.5">
-                    <span className="font-bold text-[#0f293a]">{item.name}</span>
-                    <span className="rounded-full bg-white px-3 py-0.5 font-extrabold text-[#b45309] shadow-2xs">
-                      {item.price}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-3 rounded-2xl bg-[#fffbeb] px-3.5 py-2.5 text-[13.5px] font-bold leading-relaxed text-[#92400e]">
-                ⚠️ 若有租借上述裝備，請於現場繳交「日幣現金」給帶隊教練，建議出發前先備妥日幣零錢！
-              </div>
+              <RentalGearCard
+                activeGroupId={activeGroupId}
+                activeGroupLabel={activeGroup.label}
+                activeGroupDateRange={activeGroup.dateRange}
+                members={MEMBERS}
+                myClaimedMember={myClaimedMember}
+                isCoachView={isLockedCoach || isCoachUnlocked}
+                savedMine={myRentalSelection}
+                allGroupRentals={allGroupRentals}
+                memberRealNames={coachMemberRealNames}
+                fxJpyPerTwd={FALLBACK_JPY_PER_TWD}
+                onSaveRental={handleSaveRental}
+                onOpenClaimModal={() => {
+                  setSyncError(null);
+                  setShowMemberModal(true);
+                }}
+              />
             </CollapsibleInfoSection>
 
             {/* 住宿介紹：Almont Hotel Naha Kenchomae */}
