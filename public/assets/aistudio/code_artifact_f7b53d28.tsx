@@ -2622,6 +2622,8 @@ interface WhaleMiniGameModalProps {
   activeMemberDisplayName?: string;
   leaderboard: GameScoreEntry[];
   onSaveScore: (score: number) => void;
+  canClearLeaderboard?: boolean;
+  onClearLeaderboard?: (targetMemberId?: string) => Promise<boolean>;
 }
 
 function WhaleMiniGameModal({
@@ -2631,6 +2633,8 @@ function WhaleMiniGameModal({
   activeMemberDisplayName,
   leaderboard,
   onSaveScore,
+  canClearLeaderboard = false,
+  onClearLeaderboard,
 }: WhaleMiniGameModalProps) {
   const [phase, setPhase] = useState<'ready' | 'playing' | 'ended'>('ready');
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
@@ -2640,6 +2644,9 @@ function WhaleMiniGameModal({
   const [popups, setPopups] = useState<
     Record<number, { id: number; text: string; isBad: boolean }>
   >({});
+  const [isClearingScores, setIsClearingScores] = useState(false);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [clearNotice, setClearNotice] = useState<string | null>(null);
 
   const scoreRef = useRef(0);
   const comboRef = useRef(0);
@@ -2926,19 +2933,95 @@ function WhaleMiniGameModal({
               {leaderboard.slice(0, 5).map((entry, idx) => (
                 <li
                   key={entry.memberId}
-                  className="flex items-center justify-between rounded-xl bg-white px-3 py-1.5 text-[13px]"
+                  className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-1.5 text-[13px]"
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="w-5 text-center font-extrabold text-[#d97706]">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="w-5 shrink-0 text-center font-extrabold text-[#d97706]">
                       {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`}
                     </span>
-                    <span>{entry.emoji}</span>
-                    <span className="font-bold text-[#0f293a]">{entry.name}</span>
+                    <span className="shrink-0">{entry.emoji}</span>
+                    <span className="truncate font-bold text-[#0f293a]">{entry.name}</span>
                   </div>
-                  <span className="font-extrabold text-[#0369a1]">{entry.score} 分</span>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span className="font-extrabold text-[#0369a1]">{entry.score} 分</span>
+                    {canClearLeaderboard && onClearLeaderboard && (
+                      <button
+                        type="button"
+                        disabled={isClearingScores}
+                        aria-label={`清除 ${entry.name} 的分數`}
+                        title={`清除 ${entry.name} 的分數`}
+                        onClick={async () => {
+                          setIsClearingScores(true);
+                          setConfirmClearAll(false);
+                          const ok = await onClearLeaderboard(entry.memberId);
+                          setIsClearingScores(false);
+                          if (ok) {
+                            setClearNotice(`已清除「${entry.name}」的排行紀錄`);
+                            window.setTimeout(() => setClearNotice(null), 2200);
+                          }
+                        }}
+                        className="grid h-6 w-6 place-items-center rounded-lg text-[#9ca3af] transition hover:bg-[#fef2f2] hover:text-[#dc2626] active:scale-95 disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
+          )}
+
+          {clearNotice && (
+            <p className="mt-2 text-center text-[11.5px] font-extrabold text-[#15803d]">
+              ✓ {clearNotice}
+            </p>
+          )}
+
+          {canClearLeaderboard && onClearLeaderboard && leaderboard.length > 0 && (
+            <div className="mt-2.5 border-t border-[#e7e2d8] pt-2.5">
+              {confirmClearAll ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-2.5 py-2 text-[11.5px] font-bold text-[#991b1b]">
+                  <span>確定清空「{activeGroup.label}」全部排行分數？</span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={isClearingScores}
+                      onClick={() => setConfirmClearAll(false)}
+                      className="rounded-lg bg-white px-2.5 py-1 text-[11.5px] font-bold text-[#57534e] shadow-2xs"
+                    >
+                      取消
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isClearingScores}
+                      onClick={async () => {
+                        setIsClearingScores(true);
+                        const ok = await onClearLeaderboard();
+                        setIsClearingScores(false);
+                        setConfirmClearAll(false);
+                        if (ok) {
+                          setClearNotice(`已清空「${activeGroup.label}」排行榜！`);
+                          window.setTimeout(() => setClearNotice(null), 2200);
+                        }
+                      }}
+                      className="rounded-lg bg-[#dc2626] px-2.5 py-1 text-[11.5px] font-extrabold text-white shadow-2xs disabled:opacity-60"
+                    >
+                      {isClearingScores ? '清空中...' : '確認清空'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={isClearingScores}
+                  onClick={() => setConfirmClearAll(true)}
+                  className="flex min-h-8 w-full items-center justify-center gap-1.5 rounded-xl border border-[#fecaca] bg-white px-3 text-[12px] font-extrabold text-[#dc2626] transition hover:bg-[#fef2f2] active:scale-[0.99] disabled:opacity-50"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>👑 教練管理：清空本團排行榜</span>
+                </button>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -6082,6 +6165,61 @@ export default function App() {
     [user, activeGroupId, activeMemberId, activeMember, publicDisplayNames, gameScores]
   );
 
+  // 教練專屬：清除指定成員或目前團別全部追鯨小遊戲排行榜分數
+  const handleClearGroupLeaderboard = useCallback(
+    async (targetMemberId?: string): Promise<boolean> => {
+      if (!user || (!isLockedCoach && !isCoachUnlocked)) return false;
+
+      const keysToDelete = targetMemberId
+        ? [`${activeGroupId}_${targetMemberId}`]
+        : Object.entries(gameScores)
+            .filter(([, entry]) => entry.groupId === activeGroupId)
+            .map(([docKey]) => docKey);
+
+      if (keysToDelete.length === 0) return true;
+
+      setGameScores((prev) => {
+        const next = { ...prev };
+        keysToDelete.forEach((k) => {
+          delete next[k];
+        });
+        if (!db) {
+          try {
+            localStorage.setItem('okinawa_whale_scores_v1', JSON.stringify(next));
+          } catch {
+            // 忽略儲存限制
+          }
+        }
+        return next;
+      });
+
+      if (!db) return true;
+
+      try {
+        await Promise.all(
+          keysToDelete.map((docKey) =>
+            deleteDoc(
+              doc(
+                db,
+                'artifacts',
+                appId,
+                'public',
+                'data',
+                'whale_game_scores',
+                docKey
+              )
+            )
+          )
+        );
+        return true;
+      } catch (err) {
+        console.error('清除小遊戲排行榜失敗:', err);
+        return false;
+      }
+    },
+    [user, isLockedCoach, isCoachUnlocked, activeGroupId, gameScores]
+  );
+
   // 依目前團別解析各成員對應頭像：兩位帶隊教練共用、7 位團員兩團各自獨立
   const groupAvatars = useMemo(() => {
     const mapped: Record<string, string> = {};
@@ -6506,6 +6644,8 @@ export default function App() {
           activeMemberDisplayName={activeMemberDisplayName}
           leaderboard={groupLeaderboard}
           onSaveScore={handleSaveGameScore}
+          canClearLeaderboard={isLockedCoach || isCoachUnlocked}
+          onClearLeaderboard={handleClearGroupLeaderboard}
         />
       )}
 
