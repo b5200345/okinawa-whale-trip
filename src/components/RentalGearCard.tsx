@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Check, Copy, Lock, Users } from 'lucide-react';
+import { Check, Copy, Lock, Users, RotateCcw, Pencil, X } from 'lucide-react';
 
 export interface RentalGearItem {
   id: 'wetsuit_5mm' | 'boat_coat' | 'hood_vest' | 'fins';
@@ -65,7 +65,11 @@ interface RentalGearCardProps {
   allGroupRentals: Record<string, MemberRentalSelection | undefined>;
   memberRealNames: Record<string, string | undefined>;
   fxJpyPerTwd?: number;
-  onSaveRental: (selection: MemberRentalSelection) => Promise<boolean>;
+  onSaveRental: (
+    selection: MemberRentalSelection,
+    targetMemberId?: string
+  ) => Promise<boolean>;
+  onResetRental: (targetMemberId?: string) => Promise<boolean>;
   onOpenClaimModal: () => void;
 }
 
@@ -88,6 +92,7 @@ export function RentalGearCard({
   memberRealNames,
   fxJpyPerTwd = 4.85,
   onSaveRental,
+  onResetRental,
   onOpenClaimModal,
 }: RentalGearCardProps) {
   const [selectedItems, setSelectedItems] = useState<Record<string, boolean>>(
@@ -96,8 +101,20 @@ export function RentalGearCard({
   const [days, setDays] = useState<1 | 2>(() => savedMine?.days || 2);
   const [sizeNote, setSizeNote] = useState<string>(() => savedMine?.sizeNote || '');
   const [isSaving, setIsSaving] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
+
+  // 教練代填／代編輯團員租借裝備狀態
+  const [coachEditMemberId, setCoachEditMemberId] = useState<string | null>(null);
+  const [coachDraftItems, setCoachDraftItems] = useState<Record<string, boolean>>({});
+  const [coachDraftDays, setCoachDraftDays] = useState<1 | 2>(2);
+  const [coachDraftNote, setCoachDraftNote] = useState('');
+  const [coachSaving, setCoachSaving] = useState(false);
+  const [coachResetting, setCoachResetting] = useState(false);
+  const [coachConfirmReset, setCoachConfirmReset] = useState(false);
+  const [coachNotice, setCoachNotice] = useState<string | null>(null);
 
   const syncKey = `${activeGroupId}_${myClaimedMember?.id || 'guest'}_${savedMine?.updatedAt || 0}`;
 
@@ -105,21 +122,35 @@ export function RentalGearCard({
     setSelectedItems(savedMine?.items || {});
     setDays(savedMine?.days || 2);
     setSizeNote(savedMine?.sizeNote || '');
+    setConfirmReset(false);
     setSavedNotice(null);
   }, [syncKey, savedMine]);
+
+  useEffect(() => {
+    setCoachEditMemberId(null);
+    setCoachConfirmReset(false);
+    setCoachNotice(null);
+  }, [activeGroupId]);
 
   const dailyTotal = useMemo(() => calcRentalDailyTotal(selectedItems), [selectedItems]);
   const grandTotalJpy = dailyTotal * days;
   const approxTwd = Math.round(grandTotalJpy / Math.max(fxJpyPerTwd, 0.1));
 
+  const hasAnyInput =
+    Object.values(selectedItems).some(Boolean) ||
+    days !== 2 ||
+    sizeNote.trim().length > 0;
+
   const toggleGear = (id: string) => {
     setSelectedItems((prev) => ({ ...prev, [id]: !prev[id] }));
+    setConfirmReset(false);
     setSavedNotice(null);
   };
 
   const handleSave = async () => {
-    if (!myClaimedMember || isSaving) return;
+    if (!myClaimedMember || isSaving || isResetting) return;
     setIsSaving(true);
+    setConfirmReset(false);
     setSavedNotice(null);
     const ok = await onSaveRental({
       items: selectedItems,
@@ -135,6 +166,28 @@ export function RentalGearCard({
           : '已更新為「無需租借裝備」並同步給教練！'
       );
     }
+  };
+
+  const handleReset = async () => {
+    if (isResetting || isSaving) return;
+    if (myClaimedMember && savedMine) {
+      setIsResetting(true);
+      const ok = await onResetRental();
+      setIsResetting(false);
+      if (ok) {
+        setSelectedItems({});
+        setDays(2);
+        setSizeNote('');
+        setConfirmReset(false);
+        setSavedNotice('已清空並重置你的租借登記狀態！');
+      }
+      return;
+    }
+    setSelectedItems({});
+    setDays(2);
+    setSizeNote('');
+    setConfirmReset(false);
+    setSavedNotice('已清空目前試算選項！');
   };
 
   // 教練專屬全團統整計算
@@ -215,6 +268,58 @@ export function RentalGearCard({
       window.setTimeout(() => setCopiedSummary(false), 2000);
     } catch {
       // 忽略剪貼簿權限限制
+    }
+  };
+
+  const openCoachEdit = (memberId: string) => {
+    if (coachEditMemberId === memberId) {
+      setCoachEditMemberId(null);
+      setCoachConfirmReset(false);
+      return;
+    }
+    const sel = allGroupRentals[`${activeGroupId}_${memberId}`];
+    setCoachEditMemberId(memberId);
+    setCoachDraftItems(sel?.items ? { ...sel.items } : {});
+    setCoachDraftDays(sel?.days || 2);
+    setCoachDraftNote(sel?.sizeNote || '');
+    setCoachConfirmReset(false);
+    setCoachNotice(null);
+  };
+
+  const handleCoachSave = async (member: RentalMemberSummaryInput) => {
+    if (!isCoachView || coachSaving || coachResetting) return;
+    setCoachSaving(true);
+    setCoachConfirmReset(false);
+    const ok = await onSaveRental(
+      {
+        items: coachDraftItems,
+        days: coachDraftDays,
+        sizeNote: coachDraftNote.trim(),
+        updatedAt: Date.now(),
+      },
+      member.id
+    );
+    setCoachSaving(false);
+    if (ok) {
+      setCoachEditMemberId(null);
+      setCoachNotice(`已代為儲存「${member.name}」的租借裝備！`);
+      window.setTimeout(() => setCoachNotice(null), 2600);
+    }
+  };
+
+  const handleCoachReset = async (member: RentalMemberSummaryInput) => {
+    if (!isCoachView || coachSaving || coachResetting) return;
+    setCoachResetting(true);
+    const ok = await onResetRental(member.id);
+    setCoachResetting(false);
+    if (ok) {
+      setCoachDraftItems({});
+      setCoachDraftDays(2);
+      setCoachDraftNote('');
+      setCoachConfirmReset(false);
+      setCoachEditMemberId(null);
+      setCoachNotice(`已清除「${member.name}」的租借裝備紀錄！`);
+      window.setTimeout(() => setCoachNotice(null), 2600);
     }
   };
 
@@ -330,7 +435,7 @@ export function RentalGearCard({
             <button
               type="button"
               onClick={handleSave}
-              disabled={isSaving}
+              disabled={isSaving || isResetting}
               className="mt-2.5 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#b45309] px-4 text-[13.5px] font-extrabold text-white shadow-xs transition active:scale-[0.99] disabled:opacity-60"
             >
               <span>
@@ -348,6 +453,54 @@ export function RentalGearCard({
               <Lock className="h-3.5 w-3.5" />
               <span>認領並鎖定身分後，可一鍵回報給教練統整</span>
             </button>
+          )}
+
+          {(hasAnyInput || Boolean(savedMine)) && (
+            <div className="mt-2">
+              {confirmReset ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-[12px] font-bold text-[#991b1b]">
+                  <span>確定要清空並刪除已同步的租借登記嗎？</span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmReset(false)}
+                      disabled={isResetting}
+                      className="rounded-lg bg-white px-2.5 py-1 text-[12px] font-bold text-[#57534e] shadow-2xs"
+                    >
+                      取消
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      disabled={isResetting}
+                      className="rounded-lg bg-[#dc2626] px-2.5 py-1 text-[12px] font-extrabold text-white shadow-2xs disabled:opacity-60"
+                    >
+                      {isResetting ? '重置中...' : '確認重置'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (myClaimedMember && savedMine) {
+                      setConfirmReset(true);
+                    } else {
+                      handleReset();
+                    }
+                  }}
+                  disabled={isSaving || isResetting}
+                  className="flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[#e7e2d8] bg-white px-3 text-[12.5px] font-bold text-[#78716c] transition hover:border-[#fca5a5] hover:text-[#b91c1c] active:scale-[0.99] disabled:opacity-50"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>
+                    {myClaimedMember && savedMine
+                      ? '一鍵重置並刪除已登記資料'
+                      : '一鍵清空試算選項'}
+                  </span>
+                </button>
+              )}
+            </div>
           )}
 
           {savedNotice && (
@@ -407,41 +560,201 @@ export function RentalGearCard({
             </span>
           </div>
 
-          {/* 各成員明細 */}
+          {/* 各成員明細（教練可點擊代填／代編輯） */}
+          {coachNotice && (
+            <p className="mt-2 rounded-xl bg-[#dcfce7] px-3 py-1.5 text-center text-[12px] font-extrabold text-[#15803d]">
+              ✓ {coachNotice}
+            </p>
+          )}
           <div className="mt-2.5 space-y-1.5">
-            {coachSummary.rows.map((row) => (
-              <div
-                key={row.member.id}
-                className="rounded-xl border border-[#dbeafe] bg-white px-3 py-2 text-[12.5px]"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-extrabold text-[#0f293a]">
-                    {row.member.emoji} {row.displayName}
-                  </span>
-                  {row.selection ? (
-                    row.picked.length > 0 ? (
-                      <span className="font-black text-[#b45309] tabular-nums">
-                        ¥{row.totalJpy.toLocaleString('zh-TW')}（{row.days}天）
-                      </span>
-                    ) : (
-                      <span className="font-bold text-[#15803d]">免租借</span>
-                    )
-                  ) : (
-                    <span className="font-semibold text-[#a8a29e]">尚未填寫</span>
+            {coachSummary.rows.map((row) => {
+              const isEditingRow = coachEditMemberId === row.member.id;
+              const draftTotalJpy =
+                calcRentalDailyTotal(coachDraftItems) * coachDraftDays;
+              return (
+                <div
+                  key={row.member.id}
+                  className={`rounded-xl border px-3 py-2 text-[12.5px] transition ${
+                    isEditingRow
+                      ? 'border-[#0369a1] bg-[#f8fafc] shadow-xs'
+                      : 'border-[#dbeafe] bg-white'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate font-extrabold text-[#0f293a]">
+                      {row.member.emoji} {row.displayName}
+                    </span>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {row.selection ? (
+                        row.picked.length > 0 ? (
+                          <span className="font-black text-[#b45309] tabular-nums">
+                            ¥{row.totalJpy.toLocaleString('zh-TW')}（{row.days}天）
+                          </span>
+                        ) : (
+                          <span className="font-bold text-[#15803d]">免租借</span>
+                        )
+                      ) : (
+                        <span className="font-semibold text-[#a8a29e]">尚未填寫</span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => openCoachEdit(row.member.id)}
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold transition active:scale-95 ${
+                          isEditingRow
+                            ? 'bg-[#0c4a6e] text-white'
+                            : 'bg-[#e0f2fe] text-[#0369a1]'
+                        }`}
+                      >
+                        {isEditingRow ? (
+                          <>
+                            <X className="h-3 w-3" />
+                            <span>收起</span>
+                          </>
+                        ) : (
+                          <>
+                            <Pencil className="h-3 w-3" />
+                            <span>{row.selection ? '編輯' : '代填'}</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  {!isEditingRow && row.picked.length > 0 && (
+                    <p className="mt-0.5 text-[12px] font-semibold text-[#0369a1]">
+                      {row.picked.map((p) => p.name).join(' · ')}
+                    </p>
+                  )}
+                  {!isEditingRow && row.selection?.sizeNote && (
+                    <p className="mt-0.5 text-[11.5px] font-medium text-[#57534e]">
+                      尺寸備註：{row.selection.sizeNote}
+                    </p>
+                  )}
+
+                  {/* 教練行內代填面板 */}
+                  {isEditingRow && (
+                    <div className="mt-2.5 space-y-2 border-t border-[#e2e8f0] pt-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11.5px] font-extrabold text-[#0c4a6e]">
+                          ✏️ 教練代填裝備與天數
+                        </span>
+                        <div className="inline-flex rounded-lg bg-[#e2e8f0]/70 p-0.5 text-[11px] font-extrabold">
+                          {([1, 2] as const).map((d) => (
+                            <button
+                              key={d}
+                              type="button"
+                              onClick={() => setCoachDraftDays(d)}
+                              className={`rounded-md px-2 py-0.5 transition ${
+                                coachDraftDays === d
+                                  ? 'bg-[#b45309] text-white'
+                                  : 'text-[#57534e]'
+                              }`}
+                            >
+                              {d} 天
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {RENTAL_GEAR_CATALOG.map((item) => {
+                          const checked = Boolean(coachDraftItems[item.id]);
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() =>
+                                setCoachDraftItems((prev) => ({
+                                  ...prev,
+                                  [item.id]: !prev[item.id],
+                                }))
+                              }
+                              className={`flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-1.5 text-left text-[11.5px] font-bold transition active:scale-95 ${
+                                checked
+                                  ? 'border-[#f59e0b] bg-[#fffbeb] text-[#92400e]'
+                                  : 'border-[#e7e2d8] bg-white text-[#57534e]'
+                              }`}
+                            >
+                              <span className="flex min-w-0 items-center gap-1">
+                                <span
+                                  className={`grid h-4 w-4 shrink-0 place-items-center rounded border ${
+                                    checked
+                                      ? 'border-[#b45309] bg-[#b45309] text-white'
+                                      : 'border-[#d6cfc2] bg-white text-transparent'
+                                  }`}
+                                >
+                                  <Check className="h-3 w-3" />
+                                </span>
+                                <span className="truncate">{item.name}</span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <input
+                        type="text"
+                        value={coachDraftNote}
+                        onChange={(e) => setCoachDraftNote(e.target.value)}
+                        placeholder="尺寸／身高體重／腳長備註（選填）"
+                        className="w-full rounded-xl border border-[#d6d3d1] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#0f293a] placeholder:text-[#a8a29e] focus:border-[#0369a1] focus:outline-none"
+                      />
+
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <span className="text-[11.5px] font-extrabold text-[#b45309] tabular-nums">
+                          試算：¥{draftTotalJpy.toLocaleString('zh-TW')}（{coachDraftDays}天）
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          {row.selection && !coachConfirmReset && (
+                            <button
+                              type="button"
+                              disabled={coachSaving || coachResetting}
+                              onClick={() => setCoachConfirmReset(true)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#fecaca] bg-white px-2.5 py-1 text-[11.5px] font-bold text-[#dc2626] transition active:scale-95 disabled:opacity-50"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              <span>清除</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={coachSaving || coachResetting}
+                            onClick={() => handleCoachSave(row.member)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#0369a1] px-3 py-1 text-[11.5px] font-extrabold text-white shadow-2xs transition active:scale-95 disabled:opacity-50"
+                          >
+                            <Check className="h-3 w-3" />
+                            <span>{coachSaving ? '儲存中...' : '儲存代填'}</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {coachConfirmReset && (
+                        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-2.5 py-1.5 text-[11.5px] font-bold text-[#991b1b]">
+                          <span>確定清除「{row.member.name}」的租借紀錄？</span>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setCoachConfirmReset(false)}
+                              disabled={coachResetting}
+                              className="rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-[#57534e]"
+                            >
+                              取消
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCoachReset(row.member)}
+                              disabled={coachResetting}
+                              className="rounded-md bg-[#dc2626] px-2 py-0.5 text-[11px] font-extrabold text-white disabled:opacity-50"
+                            >
+                              {coachResetting ? '清除中...' : '確認清除'}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
-                {row.picked.length > 0 && (
-                  <p className="mt-0.5 text-[12px] font-semibold text-[#0369a1]">
-                    {row.picked.map((p) => p.name).join(' · ')}
-                  </p>
-                )}
-                {row.selection?.sizeNote && (
-                  <p className="mt-0.5 text-[11.5px] font-medium text-[#57534e]">
-                    尺寸備註：{row.selection.sizeNote}
-                  </p>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

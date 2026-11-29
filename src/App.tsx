@@ -68,6 +68,9 @@ import {
   Search,
   BookOpen,
   Eye,
+  EyeOff,
+  RotateCcw,
+  Pencil,
 } from 'lucide-react';
 import { OkinawaWeatherMarineCard } from '@/src/components/OkinawaWeatherMarineCard';
 import {
@@ -166,6 +169,8 @@ interface MemberClaim {
   memberId: string;
   ownerUid: string;
   claimedAt: number;
+  customName?: string;
+  isNamePublic?: boolean;
 }
 
 interface GameScoreEntry {
@@ -408,7 +413,7 @@ const BASE_TRIP_DAYS: BaseTripDay[] = [
     highlights: ['抵達那霸＆簡易動線', '教練協助入住', '自由活動＆美食', '買明日早／午餐'],
     timeline: [
       { time: '抵達', text: '飛抵那霸機場國際線 1F，出示 Visit Japan Web QR Code 入境領行李', tag: '時差 +1hr' },
-      { time: '搭車', text: '【機場→飯店動線】搭手扶梯上 2F 連通道往國內線方向 → 依指標走天橋至單軌「那霸機場站」→ 搭至「縣廳前站」（約 13 分鐘）→ 出站步行約 3 分鐘即達飯店', tag: '單軌 13 分' },
+      { time: '搭車', text: '從那霸機場搭單軌前往「縣廳前站」（詳細機場搭車與購票動線請見下方「今日小提醒」）', tag: '單軌 13 分' },
       { time: '入住', text: '抵達「Almont Hotel 那霸縣廳前」，由帶隊教練協助辦理 Check-in 入住', tag: '教練協助入住' },
       { time: '自由', text: '自由活動與自由覓食（每趟餐食皆為自由選擇），記得購買明日出海用的「早餐、自備午餐與飲水」；會暈船者請務必今天先買好暈船藥！', tag: '買明日早／午餐' },
       { time: '睡前', text: '飯店 12F 大浴場泡湯放鬆，整理明日出海裝備與附杯蓋保溫瓶', tag: '整理裝備' },
@@ -1232,6 +1237,7 @@ interface CrewPlaygroundProps {
   activeMemberId: string;
   onSelectMember?: (id: string) => void;
   avatars?: Record<string, string>;
+  displayNames?: Record<string, string>;
   onOpenAvatarCrop?: (member: Member) => void;
 }
 
@@ -1239,6 +1245,7 @@ function CrewPlayground({
   activeMemberId,
   onSelectMember,
   avatars = {},
+  displayNames = {},
   onOpenAvatarCrop,
 }: CrewPlaygroundProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -1342,7 +1349,8 @@ function CrewPlayground({
       align = 'right';
     }
 
-    setSpeech({ id: member.id, name: member.name, text: quote, align, x: rawX });
+    const displayName = displayNames[member.id] || member.name;
+    setSpeech({ id: member.id, name: displayName, text: quote, align, x: rawX });
     onSelectMember?.(member.id);
   };
 
@@ -1401,6 +1409,7 @@ function CrewPlayground({
         const isCurrent = m.id === activeMemberId;
         const bodyH = m.height - 32;
         const customAvatar = avatars[m.id];
+        const displayName = displayNames[m.id] || m.name;
         return (
           <button
             key={m.id}
@@ -1408,7 +1417,7 @@ function CrewPlayground({
               figRefs.current[m.id] = el;
             }}
             type="button"
-            aria-label={m.name}
+            aria-label={displayName}
             onClick={() => handleTapMember(m)}
             data-motion="walk"
             className="crew-fig absolute bottom-[18px] left-0 flex w-[44px] flex-col items-center focus:outline-none"
@@ -1426,7 +1435,7 @@ function CrewPlayground({
             {customAvatar ? (
               <img
                 src={customAvatar}
-                alt={m.name}
+                alt={displayName}
                 draggable={false}
                 className={`relative z-10 -mt-1.5 h-[44px] w-[38px] shrink-0 object-contain drop-shadow-md ${
                   isCurrent ? 'scale-105' : ''
@@ -2587,6 +2596,7 @@ interface WhaleMiniGameModalProps {
   onClose: () => void;
   activeGroup: TripGroup;
   activeMember: Member;
+  activeMemberDisplayName?: string;
   leaderboard: GameScoreEntry[];
   onSaveScore: (score: number) => void;
 }
@@ -2595,6 +2605,7 @@ function WhaleMiniGameModal({
   onClose,
   activeGroup,
   activeMember,
+  activeMemberDisplayName,
   leaderboard,
   onSaveScore,
 }: WhaleMiniGameModalProps) {
@@ -2748,7 +2759,7 @@ function WhaleMiniGameModal({
               🐋 慶良間追鯨人品大考驗
             </h2>
             <p className="text-[12px] font-semibold text-[#0369a1]">
-              挑戰者：{activeMember.emoji} {activeMember.name} · {activeGroup.label}
+              挑戰者：{activeMember.emoji} {activeMemberDisplayName || activeMember.name} · {activeGroup.label}
             </p>
           </div>
           <button
@@ -2932,6 +2943,7 @@ interface AvatarCropModalProps {
   initialMember: Member | null;
   activeGroupLabel: string;
   avatars: Record<string, string>;
+  displayNames?: Record<string, string>;
   onClose: () => void;
   onSaveAvatar: (memberId: string, dataUrl: string) => Promise<void>;
   onRemoveAvatar: (memberId: string) => Promise<void>;
@@ -2941,6 +2953,7 @@ function AvatarCropModal({
   initialMember,
   activeGroupLabel,
   avatars,
+  displayNames = {},
   onClose,
   onSaveAvatar,
   onRemoveAvatar,
@@ -3149,7 +3162,7 @@ function AvatarCropModal({
               style={m.id === targetId ? { backgroundColor: m.color } : undefined}
             >
               <span>{m.emoji}</span>
-              <span>{m.name}</span>
+              <span>{displayNames[m.id] || m.name}</span>
             </button>
           ))}
         </div>
@@ -3167,7 +3180,7 @@ function AvatarCropModal({
             {existingAvatar ? (
               <img
                 src={existingAvatar}
-                alt={targetMember.name}
+                alt={displayNames[targetMember.id] || targetMember.name}
                 className="mb-3 h-24 w-20 object-contain drop-shadow-md"
               />
             ) : (
@@ -3179,7 +3192,7 @@ function AvatarCropModal({
               </span>
             )}
             <p className="text-[14px] font-extrabold text-[#0f293a]">
-              正在設定「{targetMember.name}」的火柴人頭像
+              正在設定「{displayNames[targetMember.id] || targetMember.name}」的火柴人頭像
             </p>
             <p className="mt-1 text-[12px] text-[#57534e]">
               選取照片後可縮放拖曳，只保留頭部區域
@@ -3408,18 +3421,24 @@ interface FlightInfoCardProps {
   activeGroup: TripGroup;
   activeGroupId: string;
   myClaimedMember: Member | null;
+  myCustomName?: string;
   isLockedCoach: boolean;
   flights: Record<string, MemberFlightInfo>;
+  coachMemberNames?: Record<string, string | undefined>;
   isOpen: boolean;
   onToggle: () => void;
-  onSaveFlight: (data: {
-    realName: string;
-    arrivalFlight: string;
-    arrivalTime: string;
-    departureFlight: string;
-    departureTime: string;
-    checkInNote: string;
-  }) => Promise<boolean>;
+  onSaveFlight: (
+    data: {
+      realName: string;
+      arrivalFlight: string;
+      arrivalTime: string;
+      departureFlight: string;
+      departureTime: string;
+      checkInNote: string;
+    },
+    targetMemberId?: string
+  ) => Promise<boolean>;
+  onResetFlight: (targetMemberId?: string) => Promise<boolean>;
   onOpenClaimModal: () => void;
 }
 
@@ -3427,15 +3446,32 @@ function FlightInfoCard({
   activeGroup,
   activeGroupId,
   myClaimedMember,
+  myCustomName,
   isLockedCoach,
   flights,
+  coachMemberNames = {},
   isOpen,
   onToggle,
   onSaveFlight,
+  onResetFlight,
   onOpenClaimModal,
 }: FlightInfoCardProps) {
-  const myFlightKey = myClaimedMember ? `${activeGroupId}_${myClaimedMember.id}` : '';
+  const [coachEditMemberId, setCoachEditMemberId] = useState<string | null>(null);
+  const coachEditMember = useMemo(
+    () =>
+      isLockedCoach && coachEditMemberId
+        ? MEMBERS.find((m) => m.id === coachEditMemberId) || null
+        : null,
+    [isLockedCoach, coachEditMemberId]
+  );
+
+  const effectiveMember = isLockedCoach ? coachEditMember : myClaimedMember;
+  const isCoachProxyMode = Boolean(isLockedCoach && coachEditMember);
+  const myFlightKey = effectiveMember ? `${activeGroupId}_${effectiveMember.id}` : '';
   const savedMine = myFlightKey ? flights[myFlightKey] : undefined;
+  const effectiveDefaultName = isCoachProxyMode
+    ? coachMemberNames[myFlightKey]?.trim() || ''
+    : myCustomName || '';
 
   const [realName, setRealName] = useState('');
   const [arrivalFlight, setArrivalFlight] = useState('');
@@ -3444,20 +3480,28 @@ function FlightInfoCard({
   const [departureTime, setDepartureTime] = useState('');
   const [checkInNote, setCheckInNote] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
-    setRealName(savedMine?.realName || '');
+    setCoachEditMemberId(null);
+  }, [activeGroupId, isLockedCoach]);
+
+  useEffect(() => {
+    setRealName(savedMine?.realName || effectiveDefaultName);
     setArrivalFlight(savedMine?.arrivalFlight || '');
     setArrivalTime(savedMine?.arrivalTime || '');
     setDepartureFlight(savedMine?.departureFlight || '');
     setDepartureTime(savedMine?.departureTime || '');
     setCheckInNote(savedMine?.checkInNote || '');
+    setConfirmReset(false);
     setSavedNotice(null);
     setFormError(null);
   }, [
     myFlightKey,
+    effectiveDefaultName,
     savedMine?.realName,
     savedMine?.arrivalFlight,
     savedMine?.arrivalTime,
@@ -3498,9 +3542,9 @@ function FlightInfoCard({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!myClaimedMember || isSaving) return;
+    if (!effectiveMember || isSaving) return;
     if (!realName.trim()) {
-      setFormError('請先填寫你的姓名或綽號，方便教練辨識是哪位團員抵達。');
+      setFormError('請先填寫姓名或綽號，方便辨識是哪位團員抵達。');
       return;
     }
     if (!arrivalFlight.trim() && !arrivalTime.trim()) {
@@ -3508,22 +3552,76 @@ function FlightInfoCard({
       return;
     }
     setFormError(null);
+    setConfirmReset(false);
     setSavedNotice(null);
     setIsSaving(true);
-    const ok = await onSaveFlight({
-      realName: realName.trim(),
-      arrivalFlight: normalizeFlightCode(arrivalFlight),
-      arrivalTime: arrivalTime.trim(),
-      departureFlight: normalizeFlightCode(departureFlight),
-      departureTime: departureTime.trim(),
-      checkInNote: checkInNote.trim(),
-    });
+    const ok = await onSaveFlight(
+      {
+        realName: realName.trim(),
+        arrivalFlight: normalizeFlightCode(arrivalFlight),
+        arrivalTime: arrivalTime.trim(),
+        departureFlight: normalizeFlightCode(departureFlight),
+        departureTime: departureTime.trim(),
+        checkInNote: checkInNote.trim(),
+      },
+      isCoachProxyMode ? effectiveMember.id : undefined
+    );
     setIsSaving(false);
     if (ok) {
-      setSavedNotice('已儲存姓名與航班資訊，僅帶隊教練可查看總表！');
+      setSavedNotice(
+        isCoachProxyMode
+          ? `已代為儲存「${effectiveMember.name}」的航班資訊！`
+          : '已儲存姓名與航班資訊，僅帶隊教練可查看總表！'
+      );
     } else {
       setFormError('儲存失敗，請確認網路連線後再試一次。');
     }
+  };
+
+  const hasAnyFlightInput = Boolean(
+    realName.trim() ||
+      arrivalFlight.trim() ||
+      arrivalTime.trim() ||
+      departureFlight.trim() ||
+      departureTime.trim() ||
+      checkInNote.trim()
+  );
+
+  const handleReset = async () => {
+    if (!effectiveMember || isResetting || isSaving) return;
+    setFormError(null);
+    if (savedMine) {
+      setIsResetting(true);
+      const ok = await onResetFlight(
+        isCoachProxyMode ? effectiveMember.id : undefined
+      );
+      setIsResetting(false);
+      if (ok) {
+        setRealName('');
+        setArrivalFlight('');
+        setArrivalTime('');
+        setDepartureFlight('');
+        setDepartureTime('');
+        setCheckInNote('');
+        setConfirmReset(false);
+        setSavedNotice(
+          isCoachProxyMode
+            ? `已清除「${effectiveMember.name}」的航班回報資料！`
+            : '已清除並重置你的航班回報資料！'
+        );
+      } else {
+        setFormError('重置失敗，請確認網路連線後再試一次。');
+      }
+      return;
+    }
+    setRealName('');
+    setArrivalFlight('');
+    setArrivalTime('');
+    setDepartureFlight('');
+    setDepartureTime('');
+    setCheckInNote('');
+    setConfirmReset(false);
+    setSavedNotice('已清空目前填寫內容！');
   };
 
   const coachOverviewList = useMemo(() => {
@@ -3604,21 +3702,39 @@ function FlightInfoCard({
         </div>
       ) : (
         <div className="space-y-4">
-          {/* 個人航班回報表單（兩位帶隊教練免填） */}
-          {!isLockedCoach && (
+          {/* 個人航班回報表單（一般團員本人填寫，或教練點選團員代填／代編輯） */}
+          {effectiveMember && (!isLockedCoach || isCoachProxyMode) && (
           <form
             onSubmit={handleSubmit}
-            className="space-y-3 rounded-2xl bg-[#faf7f2] p-3.5"
+            className={`space-y-3 rounded-2xl p-3.5 ${
+              isCoachProxyMode
+                ? 'border-2 border-[#0369a1] bg-[#f0f9ff]/60'
+                : 'bg-[#faf7f2]'
+            }`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[13.5px] font-extrabold text-[#0f293a]">
-                {myClaimedMember.emoji} 我的航班回報（{myClaimedMember.name}）
+                {isCoachProxyMode
+                  ? `✏️ 教練代填：${effectiveMember.emoji} ${effectiveMember.name}`
+                  : `${effectiveMember.emoji} 我的航班回報（${effectiveMember.name}）`}
               </span>
-              {savedMine && (
-                <span className="rounded-full bg-[#dcfce7] px-2.5 py-0.5 text-[11px] font-extrabold text-[#15803d]">
-                  ✓ 已回報
-                </span>
-              )}
+              <div className="flex items-center gap-1.5">
+                {savedMine && (
+                  <span className="rounded-full bg-[#dcfce7] px-2.5 py-0.5 text-[11px] font-extrabold text-[#15803d]">
+                    ✓ 已回報
+                  </span>
+                )}
+                {isCoachProxyMode && (
+                  <button
+                    type="button"
+                    onClick={() => setCoachEditMemberId(null)}
+                    className="inline-flex items-center gap-0.5 rounded-full bg-white px-2.5 py-0.5 text-[11.5px] font-extrabold text-[#57534e] shadow-2xs transition active:scale-95"
+                  >
+                    <X className="h-3 w-3" />
+                    <span>收起</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* 僅教練可見的真實姓名／綽號欄位 */}
@@ -3628,7 +3744,7 @@ function FlightInfoCard({
                   姓名／綽號（僅教練可見）
                 </label>
                 <span className="text-[11px] font-semibold text-[#64748b]">
-                  公開頁面仍顯示「{myClaimedMember.name}」
+                  公開頁面仍顯示「{effectiveMember.name}」
                 </span>
               </div>
               <input
@@ -3890,18 +4006,76 @@ function FlightInfoCard({
 
             <button
               type="submit"
-              disabled={isSaving}
+              disabled={isSaving || isResetting}
               className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl bg-[#0369a1] text-[14px] font-extrabold text-white shadow-xs transition active:scale-95 disabled:opacity-50"
             >
               <Plane className="h-4 w-4" />
               <span>
                 {isSaving
                   ? '儲存中...'
+                  : isCoachProxyMode
+                  ? `儲存「${effectiveMember.name}」的航班資訊`
                   : savedMine
                   ? '更新我的航班資訊'
                   : '儲存並送出給教練'}
               </span>
             </button>
+
+            {(hasAnyFlightInput || Boolean(savedMine)) && (
+              <div>
+                {confirmReset ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-[12px] font-bold text-[#991b1b]">
+                    <span>
+                      {isCoachProxyMode
+                        ? `確定要刪除「${effectiveMember.name}」的航班資料嗎？`
+                        : '確定要清空並刪除已送出的航班資料嗎？'}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmReset(false)}
+                        disabled={isResetting}
+                        className="rounded-lg bg-white px-2.5 py-1 text-[12px] font-bold text-[#57534e] shadow-2xs"
+                      >
+                        取消
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleReset}
+                        disabled={isResetting}
+                        className="rounded-lg bg-[#dc2626] px-2.5 py-1 text-[12px] font-extrabold text-white shadow-2xs disabled:opacity-60"
+                      >
+                        {isResetting ? '重置中...' : '確認重置'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (savedMine) {
+                        setConfirmReset(true);
+                      } else {
+                        handleReset();
+                      }
+                    }}
+                    disabled={isSaving || isResetting}
+                    className="flex min-h-9 w-full items-center justify-center gap-1.5 rounded-2xl border border-[#e7e2d8] bg-white px-3 text-[12.5px] font-bold text-[#78716c] transition hover:border-[#fca5a5] hover:text-[#b91c1c] active:scale-[0.99] disabled:opacity-50"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>
+                      {isCoachProxyMode
+                        ? savedMine
+                          ? `清除「${effectiveMember.name}」的航班資料`
+                          : '清空目前輸入內容'
+                        : savedMine
+                        ? '一鍵重置並刪除已回報航班'
+                        : '一鍵清空填寫內容'}
+                    </span>
+                  </button>
+                )}
+              </div>
+            )}
           </form>
           )}
 
@@ -3914,7 +4088,7 @@ function FlightInfoCard({
                     👑 教練專屬：團員航班＆入住總表
                   </h4>
                   <p className="mt-0.5 text-[11.5px] font-semibold text-[#0369a1]/80">
-                    兩位帶隊教練免填，僅列出 {coachOverviewList.length} 位團員回報狀態
+                    點選右側「代填／編輯」可直接幫團員補填或修正資料
                   </p>
                 </div>
                 <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-[11.5px] font-extrabold text-[#0369a1] shadow-2xs">
@@ -3923,11 +4097,18 @@ function FlightInfoCard({
               </div>
 
               <div className="space-y-2">
-                {coachOverviewList.map(({ member, info }) => (
+                {coachOverviewList.map(({ member, info }) => {
+                  const coachKnownName =
+                    info?.realName?.trim() ||
+                    coachMemberNames[`${activeGroupId}_${member.id}`]?.trim();
+                  const isEditingThis = coachEditMemberId === member.id;
+                  return (
                   <div
                     key={member.id}
-                    className={`rounded-2xl border p-3 ${
-                      info
+                    className={`rounded-2xl border p-3 transition ${
+                      isEditingThis
+                        ? 'border-2 border-[#0369a1] bg-[#f0f9ff]/60'
+                        : info
                         ? 'border-[#bae6fd] bg-white'
                         : 'border-dashed border-[#d6d3d1] bg-white/60'
                     }`}
@@ -3935,9 +4116,9 @@ function FlightInfoCard({
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-1.5 text-[14px] font-extrabold text-[#0f293a]">
                         <span className="shrink-0">{member.emoji}</span>
-                        {info?.realName ? (
+                        {coachKnownName ? (
                           <>
-                            <span className="truncate">{info.realName}</span>
+                            <span className="truncate">{coachKnownName}</span>
                             <span className="shrink-0 rounded-md bg-[#f4f0e8] px-1.5 py-0.5 text-[11px] font-bold text-[#57534e]">
                               {member.name}
                             </span>
@@ -3946,15 +4127,42 @@ function FlightInfoCard({
                           <span>{member.name}</span>
                         )}
                       </span>
-                      {info ? (
-                        <span className="rounded-full bg-[#e0f2fe] px-2.5 py-0.5 text-[12px] font-extrabold text-[#0369a1]">
-                          {info.arrivalTime ? `抵達 ${info.arrivalTime}` : '已填航班'}
-                        </span>
-                      ) : (
-                        <span className="text-[12px] font-semibold text-[#9ca3af]">
-                          尚未填寫
-                        </span>
-                      )}
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {info ? (
+                          <span className="rounded-full bg-[#e0f2fe] px-2.5 py-0.5 text-[11.5px] font-extrabold text-[#0369a1]">
+                            {info.arrivalTime ? `抵達 ${info.arrivalTime}` : '已填航班'}
+                          </span>
+                        ) : (
+                          <span className="text-[11.5px] font-semibold text-[#9ca3af]">
+                            尚未填寫
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCoachEditMemberId((prev) =>
+                              prev === member.id ? null : member.id
+                            )
+                          }
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11.5px] font-extrabold transition active:scale-95 ${
+                            isEditingThis
+                              ? 'bg-[#0c4a6e] text-white'
+                              : 'bg-white text-[#0369a1] ring-1 ring-[#bae6fd]'
+                          }`}
+                        >
+                          {isEditingThis ? (
+                            <>
+                              <X className="h-3 w-3" />
+                              <span>收起</span>
+                            </>
+                          ) : (
+                            <>
+                              <Pencil className="h-3 w-3" />
+                              <span>{info ? '編輯' : '代填'}</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
 
                     {info && (
@@ -3985,7 +4193,8 @@ function FlightInfoCard({
                       </div>
                     )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -5034,10 +5243,22 @@ export default function App() {
       return {};
     }
   });
+  const [privateNames, setPrivateNames] = useState<Record<string, string>>(() => {
+    try {
+      const saved = localStorage.getItem('okinawa_whale_private_names_v1');
+      return saved ? (JSON.parse(saved) as Record<string, string>) : {};
+    } catch {
+      return {};
+    }
+  });
 
   // 介面互動與表單狀態
   const [previewMemberId, setPreviewMemberId] = useState<string>(MEMBERS[0].id);
   const [showMemberModal, setShowMemberModal] = useState(false);
+  const [pendingClaimMemberId, setPendingClaimMemberId] = useState<string | null>(null);
+  const [nameDraft, setNameDraft] = useState('');
+  const [isNamePublicDraft, setIsNamePublicDraft] = useState(false);
+  const [nameSaveFeedback, setNameSaveFeedback] = useState(false);
   const [showGameModal, setShowGameModal] = useState(false);
   const [cropTargetMember, setCropTargetMember] = useState<Member | null>(null);
   const [isClaiming, setIsClaiming] = useState(false);
@@ -5256,22 +5477,31 @@ export default function App() {
     return () => unsubMyFlight();
   }, [user, myClaimedMemberId, isLockedCoach, activeGroupId]);
 
-  // 儲存個人航班與抵達資訊（需鎖定身分）
+  // 儲存個人航班與抵達資訊（團員本人填寫，或帶隊教練代填指定團員）
   const handleSaveFlight = useCallback(
-    async (form: {
-      realName: string;
-      arrivalFlight: string;
-      arrivalTime: string;
-      departureFlight: string;
-      departureTime: string;
-      checkInNote: string;
-    }): Promise<boolean> => {
-      if (!user || !myClaimedMember) return false;
-      const flightKey = `${activeGroupId}_${myClaimedMember.id}`;
+    async (
+      form: {
+        realName: string;
+        arrivalFlight: string;
+        arrivalTime: string;
+        departureFlight: string;
+        departureTime: string;
+        checkInNote: string;
+      },
+      targetMemberId?: string
+    ): Promise<boolean> => {
+      if (!user) return false;
+      const canProxy = Boolean(targetMemberId && (isLockedCoach || isCoachUnlocked));
+      const targetMember = canProxy
+        ? MEMBERS.find((m) => m.id === targetMemberId) || null
+        : myClaimedMember;
+      if (!targetMember) return false;
+
+      const flightKey = `${activeGroupId}_${targetMember.id}`;
       const payload: MemberFlightInfo = {
         groupId: activeGroupId,
-        memberId: myClaimedMember.id,
-        memberName: myClaimedMember.name,
+        memberId: targetMember.id,
+        memberName: targetMember.name,
         realName: form.realName,
         arrivalFlight: form.arrivalFlight,
         arrivalTime: form.arrivalTime,
@@ -5311,12 +5541,97 @@ export default function App() {
         return false;
       }
     },
-    [user, myClaimedMember, activeGroupId]
+    [user, myClaimedMember, isLockedCoach, isCoachUnlocked, activeGroupId]
   );
 
-  // 認領並鎖定成員身分（跨裝置唯一認領）
+  // 一鍵重置並刪除航班資訊（團員僅清除自己；教練可代清除指定團員）
+  const handleResetFlight = useCallback(
+    async (targetMemberId?: string): Promise<boolean> => {
+      if (!user) return false;
+      const canProxy = Boolean(targetMemberId && (isLockedCoach || isCoachUnlocked));
+      const resolvedId = canProxy ? targetMemberId : myClaimedMember?.id;
+      if (!resolvedId) return false;
+      const flightKey = `${activeGroupId}_${resolvedId}`;
+
+      if (!db) {
+        setFlights((prev) => {
+          const next = { ...prev };
+          delete next[flightKey];
+          try {
+            localStorage.setItem('okinawa_whale_flights_v1', JSON.stringify(next));
+          } catch {
+            // 忽略儲存限制
+          }
+          return next;
+        });
+        return true;
+      }
+
+      try {
+        const flightRef = doc(
+          db,
+          'artifacts',
+          appId,
+          'public',
+          'data',
+          'member_flights',
+          flightKey
+        );
+        await deleteDoc(flightRef);
+        return true;
+      } catch (err) {
+        console.error('重置航班資訊失敗:', err);
+        return false;
+      }
+    },
+    [user, myClaimedMember, isLockedCoach, isCoachUnlocked, activeGroupId]
+  );
+
+  const updatePrivateNameLocal = useCallback((claimKey: string, nextValue: string) => {
+    setPrivateNames((prev) => {
+      const next = { ...prev };
+      if (nextValue) {
+        next[claimKey] = nextValue;
+      } else {
+        delete next[claimKey];
+      }
+      try {
+        localStorage.setItem('okinawa_whale_private_names_v1', JSON.stringify(next));
+      } catch {
+        // 忽略儲存限制
+      }
+      return next;
+    });
+  }, []);
+
+  const openMemberModal = useCallback(
+    (preselectMemberId?: string) => {
+      setSyncError(null);
+      setNameSaveFeedback(false);
+      if (myClaimedMemberId) {
+        const claimKey = `${activeGroupId}_${myClaimedMemberId}`;
+        const rec = claims[claimKey];
+        const savedName = rec?.customName?.trim() || privateNames[claimKey]?.trim() || '';
+        const isPub = Boolean(rec?.isNamePublic && savedName);
+        setPendingClaimMemberId(null);
+        setIsNamePublicDraft(isPub);
+        setNameDraft(savedName);
+      } else {
+        setPendingClaimMemberId(preselectMemberId || null);
+        setNameDraft('');
+        setIsNamePublicDraft(false);
+      }
+      setShowMemberModal(true);
+    },
+    [myClaimedMemberId, activeGroupId, claims, privateNames]
+  );
+
+  // 認領並鎖定成員身分（跨裝置唯一認領，可自訂名稱並決定是否公開給其他團員）
   const handleClaimMember = useCallback(
-    async (memberId: string) => {
+    async (
+      memberId: string,
+      options?: { customName?: string; isNamePublic?: boolean }
+    ) => {
       if (!user || isClaiming) return;
       setSyncError(null);
 
@@ -5336,11 +5651,17 @@ export default function App() {
         return;
       }
 
+      const trimmedName = (options?.customName ?? '').trim().slice(0, 12);
+      const makePublic = Boolean(options?.isNamePublic && trimmedName);
+
+      // 儲存自訂名稱供本人與教練後台辨識；是否對其他團員公開由 isNamePublic 控制
       const claimPayload: MemberClaim = {
         groupId: activeGroupId,
         memberId,
         ownerUid: user.uid,
         claimedAt: Date.now(),
+        isNamePublic: makePublic,
+        ...(trimmedName ? { customName: trimmedName } : {}),
       };
 
       if (!db) {
@@ -5353,7 +5674,9 @@ export default function App() {
           }
           return next;
         });
+        updatePrivateNameLocal(claimKey, makePublic ? '' : trimmedName);
         setPreviewMemberId(memberId);
+        setPendingClaimMemberId(null);
         setShowMemberModal(false);
         return;
       }
@@ -5370,7 +5693,9 @@ export default function App() {
           claimKey
         );
         await setDoc(claimRef, claimPayload);
+        updatePrivateNameLocal(claimKey, makePublic ? '' : trimmedName);
         setPreviewMemberId(memberId);
+        setPendingClaimMemberId(null);
         setShowMemberModal(false);
       } catch (err) {
         console.error('認領身分失敗:', err);
@@ -5379,7 +5704,71 @@ export default function App() {
         setIsClaiming(false);
       }
     },
-    [user, isClaiming, activeGroupId, claims, myClaimedMemberId]
+    [user, isClaiming, activeGroupId, claims, myClaimedMemberId, updatePrivateNameLocal]
+  );
+
+  // 已鎖定身分後，隨時調整顯示名稱與公開／不公開設定
+  const handleUpdateMyNameSettings = useCallback(
+    async (nextName: string, nextPublic: boolean) => {
+      if (!user || !myClaimedMemberId || isClaiming) return;
+      setSyncError(null);
+      const claimKey = `${activeGroupId}_${myClaimedMemberId}`;
+      const existing = claims[claimKey];
+      const trimmedName = nextName.trim().slice(0, 12);
+      const makePublic = Boolean(nextPublic && trimmedName);
+
+      const claimPayload: MemberClaim = {
+        groupId: activeGroupId,
+        memberId: myClaimedMemberId,
+        ownerUid: existing?.ownerUid || user.uid,
+        claimedAt: existing?.claimedAt || Date.now(),
+        isNamePublic: makePublic,
+        ...(trimmedName ? { customName: trimmedName } : {}),
+      };
+
+      if (!db) {
+        setClaims((prev) => {
+          const next = { ...prev, [claimKey]: claimPayload };
+          try {
+            localStorage.setItem('okinawa_whale_claims_v1', JSON.stringify(next));
+          } catch {
+            // 忽略儲存限制
+          }
+          return next;
+        });
+        updatePrivateNameLocal(claimKey, makePublic ? '' : trimmedName);
+        setNameDraft(trimmedName);
+        setIsNamePublicDraft(makePublic);
+        setNameSaveFeedback(true);
+        window.setTimeout(() => setNameSaveFeedback(false), 2200);
+        return;
+      }
+
+      setIsClaiming(true);
+      try {
+        const claimRef = doc(
+          db,
+          'artifacts',
+          appId,
+          'public',
+          'data',
+          'member_claims',
+          claimKey
+        );
+        await setDoc(claimRef, claimPayload);
+        updatePrivateNameLocal(claimKey, makePublic ? '' : trimmedName);
+        setNameDraft(trimmedName);
+        setIsNamePublicDraft(makePublic);
+        setNameSaveFeedback(true);
+        window.setTimeout(() => setNameSaveFeedback(false), 2200);
+      } catch (err) {
+        console.error('更新顯示名稱失敗:', err);
+        setSyncError('名稱設定儲存失敗，請確認網路連線後再試。');
+      } finally {
+        setIsClaiming(false);
+      }
+    },
+    [user, myClaimedMemberId, isClaiming, activeGroupId, claims, updatePrivateNameLocal]
   );
 
   // 解除目前團別的認領鎖定，釋放名額給其他人
@@ -5398,6 +5787,10 @@ export default function App() {
         }
         return next;
       });
+      updatePrivateNameLocal(claimKey, '');
+      setNameDraft('');
+      setIsNamePublicDraft(false);
+      setPendingClaimMemberId(null);
       return;
     }
     setIsClaiming(true);
@@ -5412,16 +5805,22 @@ export default function App() {
         claimKey
       );
       await deleteDoc(claimRef);
+      updatePrivateNameLocal(claimKey, '');
+      setNameDraft('');
+      setIsNamePublicDraft(false);
+      setPendingClaimMemberId(null);
     } catch (err) {
       console.error('解除認領失敗:', err);
       setSyncError('解除鎖定失敗，請稍後再試。');
     } finally {
       setIsClaiming(false);
     }
-  }, [user, myClaimedMemberId, isClaiming, activeGroupId]);
+  }, [user, myClaimedMemberId, isClaiming, activeGroupId, updatePrivateNameLocal]);
 
   const closeMemberModal = useCallback(() => {
     setShowMemberModal(false);
+    setPendingClaimMemberId(null);
+    setNameSaveFeedback(false);
     setShowCoachPanel(false);
     setCoachPinInput('');
     setCoachPinError(null);
@@ -5552,14 +5951,48 @@ export default function App() {
     [activeMemberId]
   );
 
+  // 公開顯示名稱對照（僅包含團員明確開啟「公開」的自訂名稱，否則回退預設編號）
+  const publicDisplayNames = useMemo(() => {
+    const map: Record<string, string> = {};
+    MEMBERS.forEach((m) => {
+      const rec = claims[`${activeGroupId}_${m.id}`];
+      const pubName = rec?.isNamePublic ? rec.customName?.trim() : '';
+      map[m.id] = pubName || m.name;
+    });
+    return map;
+  }, [claims, activeGroupId]);
+
+  // 當前裝置顯示名稱對照（本人自訂名稱對自己永遠可見；其他團員則嚴格依 isNamePublic 決定）
+  const memberDisplayNames = useMemo(() => {
+    const map: Record<string, string> = { ...publicDisplayNames };
+    if (myClaimedMemberId) {
+      const claimKey = `${activeGroupId}_${myClaimedMemberId}`;
+      const rec = claims[claimKey];
+      const ownName = rec?.customName?.trim() || privateNames[claimKey]?.trim();
+      if (ownName) {
+        map[myClaimedMemberId] = ownName;
+      }
+    }
+    return map;
+  }, [publicDisplayNames, myClaimedMemberId, activeGroupId, claims, privateNames]);
+
+  const activeMemberDisplayName = memberDisplayNames[activeMember.id] || activeMember.name;
+
   const currentDay = tripDays[selectedDayIdx] || tripDays[0];
   const checklistStorageKey = `${activeGroupId}_${activeMemberId}`;
 
   const groupLeaderboard = useMemo(() => {
     return Object.values(gameScores)
       .filter((s) => s.groupId === activeGroupId)
+      .map((s) => ({
+        ...s,
+        name:
+          memberDisplayNames[s.memberId] ||
+          MEMBERS.find((m) => m.id === s.memberId)?.name ||
+          s.name,
+      }))
       .sort((a, b) => (b.score || 0) - (a.score || 0));
-  }, [gameScores, activeGroupId]);
+  }, [gameScores, activeGroupId, memberDisplayNames]);
 
   const handleSaveGameScore = useCallback(
     async (finalScore: number) => {
@@ -5571,7 +6004,7 @@ export default function App() {
       const payload: GameScoreEntry = {
         groupId: activeGroupId,
         memberId: activeMemberId,
-        name: activeMember.name,
+        name: publicDisplayNames[activeMemberId] || activeMember.name,
         emoji: activeMember.emoji,
         score: finalScore,
         updatedAt: Date.now(),
@@ -5603,7 +6036,7 @@ export default function App() {
         console.error('儲存小遊戲分數失敗:', err);
       }
     },
-    [user, activeGroupId, activeMemberId, activeMember, gameScores]
+    [user, activeGroupId, activeMemberId, activeMember, publicDisplayNames, gameScores]
   );
 
   // 依目前團別解析各成員對應頭像：兩位帶隊教練共用、7 位團員兩團各自獨立
@@ -5750,11 +6183,18 @@ export default function App() {
     [user, checklistStorageKey]
   );
 
-  // 儲存個人租借裝備勾選與尺寸備註（同步寫入 member_checklists 供教練統整）
+  // 儲存租借裝備勾選與尺寸備註（團員本人填寫，或帶隊教練代填指定團員）
   const handleSaveRental = useCallback(
-    async (selection: MemberRentalSelection): Promise<boolean> => {
-      if (!user || !myClaimedMember) return false;
-      const targetKey = `${activeGroupId}_${myClaimedMember.id}`;
+    async (
+      selection: MemberRentalSelection,
+      targetMemberId?: string
+    ): Promise<boolean> => {
+      if (!user) return false;
+      const canProxy = Boolean(targetMemberId && (isLockedCoach || isCoachUnlocked));
+      const resolvedId = canProxy ? targetMemberId : myClaimedMember?.id;
+      if (!resolvedId) return false;
+
+      const targetKey = `${activeGroupId}_${resolvedId}`;
       const cur = checkData[targetKey] || { checked: {}, custom: [] };
       const nextState: MemberChecklistState = {
         ...cur,
@@ -5790,7 +6230,54 @@ export default function App() {
         return false;
       }
     },
-    [user, myClaimedMember, activeGroupId, checkData]
+    [user, myClaimedMember, isLockedCoach, isCoachUnlocked, activeGroupId, checkData]
+  );
+
+  // 一鍵重置並刪除租借裝備登記（保留原本打包清單項目；教練可代清除指定團員）
+  const handleResetRental = useCallback(
+    async (targetMemberId?: string): Promise<boolean> => {
+      if (!user) return false;
+      const canProxy = Boolean(targetMemberId && (isLockedCoach || isCoachUnlocked));
+      const resolvedId = canProxy ? targetMemberId : myClaimedMember?.id;
+      if (!resolvedId) return false;
+
+      const targetKey = `${activeGroupId}_${resolvedId}`;
+      const cur = checkData[targetKey] || { checked: {}, custom: [] };
+      const nextState: MemberChecklistState = {
+        checked: cur.checked || {},
+        custom: cur.custom || [],
+      };
+      setCheckData((prev) => ({ ...prev, [targetKey]: nextState }));
+
+      if (!db) {
+        try {
+          const saved = JSON.parse(localStorage.getItem('okinawa_whale_checks_v1') || '{}');
+          saved[targetKey] = nextState;
+          localStorage.setItem('okinawa_whale_checks_v1', JSON.stringify(saved));
+        } catch {
+          // 忽略儲存限制
+        }
+        return true;
+      }
+
+      try {
+        const listRef = doc(
+          db,
+          'artifacts',
+          appId,
+          'public',
+          'data',
+          'member_checklists',
+          targetKey
+        );
+        await setDoc(listRef, nextState);
+        return true;
+      } catch (err) {
+        console.error('重置租借裝備失敗:', err);
+        return false;
+      }
+    },
+    [user, myClaimedMember, isLockedCoach, isCoachUnlocked, activeGroupId, checkData]
   );
 
   const allGroupRentals = useMemo(() => {
@@ -5806,13 +6293,18 @@ export default function App() {
   const coachMemberRealNames = useMemo(() => {
     if (!isLockedCoach && !isCoachUnlocked) return {};
     const map: Record<string, string | undefined> = {};
+    Object.entries(claims).forEach(([k, rec]) => {
+      if (rec?.customName?.trim()) {
+        map[k] = rec.customName.trim();
+      }
+    });
     Object.entries(flights).forEach(([k, val]) => {
-      if (val?.realName) {
-        map[k] = val.realName;
+      if (val?.realName?.trim()) {
+        map[k] = val.realName.trim();
       }
     });
     return map;
-  }, [isLockedCoach, isCoachUnlocked, flights]);
+  }, [isLockedCoach, isCoachUnlocked, claims, flights]);
 
   const myRentalSelection = myClaimedMember
     ? checkData[`${activeGroupId}_${myClaimedMember.id}`]?.rental
@@ -5927,19 +6419,20 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => {
-                setSyncError(null);
-                setShowMemberModal(true);
-              }}
-              aria-label={isMemberLocked ? `目前身分：${activeMember.name}` : '認領成員身分'}
-              title={isMemberLocked ? `${activeMember.name}（已鎖定）` : '點此認領身分'}
+              onClick={() => openMemberModal()}
+              aria-label={
+                isMemberLocked ? `目前身分：${activeMemberDisplayName}` : '認領成員身分'
+              }
+              title={
+                isMemberLocked ? `${activeMemberDisplayName}（已鎖定）` : '點此認領身分'
+              }
               className="relative grid h-11 w-11 place-items-center rounded-full border-2 border-white text-[20px] text-white shadow-sm transition active:scale-95"
               style={{ backgroundColor: activeMember.color }}
             >
               {groupAvatars[activeMember.id] ? (
                 <img
                   src={groupAvatars[activeMember.id]}
-                  alt={activeMember.name}
+                  alt={activeMemberDisplayName}
                   className="h-10 w-10 rounded-full object-cover"
                 />
               ) : (
@@ -5963,6 +6456,7 @@ export default function App() {
           onClose={() => setShowGameModal(false)}
           activeGroup={activeGroup}
           activeMember={activeMember}
+          activeMemberDisplayName={activeMemberDisplayName}
           leaderboard={groupLeaderboard}
           onSaveScore={handleSaveGameScore}
         />
@@ -5974,6 +6468,7 @@ export default function App() {
           initialMember={cropTargetMember}
           activeGroupLabel={activeGroup.label}
           avatars={groupAvatars}
+          displayNames={memberDisplayNames}
           onClose={() => setCropTargetMember(null)}
           onSaveAvatar={handleSaveAvatar}
           onRemoveAvatar={handleRemoveAvatar}
@@ -6014,22 +6509,212 @@ export default function App() {
               </div>
             )}
 
-            {isMemberLocked && (
-              <div className="mb-3.5 flex items-center justify-between gap-2 rounded-2xl border border-[#bae6fd] bg-[#f0f9ff] px-3.5 py-2.5">
-                <div className="flex items-center gap-2 text-[13.5px] font-bold text-[#0c4a6e]">
-                  <Lock className="h-4 w-4 shrink-0 text-[#0369a1]" />
-                  <span>本人已鎖定：{activeMember.name}</span>
+            {isMemberLocked ? (
+              <div className="mb-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#bae6fd] bg-[#f0f9ff] px-3.5 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2 text-[13.5px] font-bold text-[#0c4a6e]">
+                    <Lock className="h-4 w-4 shrink-0 text-[#0369a1]" />
+                    <span className="truncate">
+                      本人已鎖定：{activeMemberDisplayName}
+                      {activeMemberDisplayName !== activeMember.name && (
+                        <span className="ml-1 text-[11.5px] font-semibold text-[#64748b]">
+                          ({activeMember.name})
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isClaiming}
+                    onClick={handleReleaseClaim}
+                    className="flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-[12.5px] font-extrabold text-[#c2410c] shadow-xs transition active:scale-95 disabled:opacity-50"
+                  >
+                    <Unlock className="h-3.5 w-3.5" />
+                    <span>{isClaiming ? '處理中...' : '解除認領'}</span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  disabled={isClaiming}
-                  onClick={handleReleaseClaim}
-                  className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[12.5px] font-extrabold text-[#c2410c] shadow-xs transition active:scale-95 disabled:opacity-50"
-                >
-                  <Unlock className="h-3.5 w-3.5" />
-                  <span>{isClaiming ? '處理中...' : '解除認領'}</span>
-                </button>
+
+                {/* 已鎖定後的自訂名稱與公開／隱私設定 */}
+                <div className="space-y-2.5 rounded-2xl border border-[#e7e2d8] bg-[#faf7f2] p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12.5px] font-extrabold text-[#0f293a]">
+                      ✏️ 自訂顯示名稱與公開設定
+                    </span>
+                    {nameSaveFeedback && (
+                      <span className="flex items-center gap-1 rounded-full bg-[#dcfce7] px-2 py-0.5 text-[11px] font-extrabold text-[#15803d]">
+                        <Check className="h-3 w-3" />
+                        已更新
+                      </span>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    value={nameDraft}
+                    onChange={(e) => setNameDraft(e.target.value)}
+                    placeholder={`輸入自訂姓名或暱稱（留空顯示「${activeMember.name}」）`}
+                    maxLength={12}
+                    className="min-h-10 w-full rounded-xl border border-[#d6d3d1] bg-white px-3 text-[13.5px] font-bold text-[#0f293a] placeholder:font-normal placeholder:text-[#9ca3af] focus:border-[#0369a1] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setIsNamePublicDraft((v) => !v)}
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition active:scale-[0.99] ${
+                      isNamePublicDraft
+                        ? 'border-[#7dd3fc] bg-[#f0f9ff]'
+                        : 'border-[#e7e2d8] bg-white'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      {isNamePublicDraft ? (
+                        <Eye className="h-4 w-4 shrink-0 text-[#0369a1]" />
+                      ) : (
+                        <EyeOff className="h-4 w-4 shrink-0 text-[#64748b]" />
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-[12.5px] font-extrabold text-[#0f293a]">
+                          {isNamePublicDraft
+                            ? '公開顯示給其他團員'
+                            : '不公開（僅自己與帶隊教練可見）'}
+                        </div>
+                        <p className="text-[11px] font-medium text-[#64748b]">
+                          {isNamePublicDraft
+                            ? '火柴人對話、排行榜與身分列表都會顯示此名稱'
+                            : `其他團員看到的仍是「${activeMember.name}」，僅自己與教練後台可見`}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                        isNamePublicDraft ? 'bg-[#0369a1]' : 'bg-[#cbd5e1]'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                          isNamePublicDraft ? 'translate-x-4' : 'translate-x-0.5'
+                        }`}
+                      />
+                    </span>
+                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={isClaiming}
+                      onClick={() =>
+                        handleUpdateMyNameSettings(nameDraft, isNamePublicDraft)
+                      }
+                      className="flex min-h-9 flex-1 items-center justify-center gap-1 rounded-xl bg-[#0369a1] text-[12.5px] font-extrabold text-white shadow-2xs transition active:scale-95 disabled:opacity-50"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      <span>{isClaiming ? '儲存中...' : '儲存名稱設定'}</span>
+                    </button>
+                    {nameDraft.trim() && (
+                      <button
+                        type="button"
+                        disabled={isClaiming}
+                        onClick={() => handleUpdateMyNameSettings('', false)}
+                        className="min-h-9 rounded-xl border border-[#e7e2d8] bg-white px-3 text-[12px] font-bold text-[#57534e] transition active:scale-95 disabled:opacity-50"
+                      >
+                        恢復預設
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
+            ) : pendingClaimMemberId ? (
+              (() => {
+                const pendingMember =
+                  MEMBERS.find((m) => m.id === pendingClaimMemberId) || MEMBERS[0];
+                return (
+                  <div className="mb-3.5 space-y-2.5 rounded-2xl border-2 border-[#0369a1] bg-[#f0f9ff] p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-[14px] font-extrabold text-[#0c4a6e]">
+                        <span>{pendingMember.emoji}</span>
+                        <span>準備鎖定：{pendingMember.name}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setPendingClaimMemberId(null)}
+                        className="rounded-full bg-white px-2.5 py-0.5 text-[11.5px] font-bold text-[#64748b] shadow-2xs"
+                      >
+                        重選編號
+                      </button>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11.5px] font-bold text-[#0c4a6e]">
+                        自訂姓名／暱稱（選填，留空則維持「{pendingMember.name}」）
+                      </label>
+                      <input
+                        type="text"
+                        value={nameDraft}
+                        onChange={(e) => setNameDraft(e.target.value)}
+                        placeholder={`例如：小美、阿翔（留空顯示 ${pendingMember.name}）`}
+                        maxLength={12}
+                        className="min-h-10 w-full rounded-xl border border-[#bae6fd] bg-white px-3 text-[13.5px] font-bold text-[#0f293a] placeholder:font-normal placeholder:text-[#9ca3af] focus:border-[#0369a1] focus:outline-none"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsNamePublicDraft((v) => !v)}
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition active:scale-[0.99] ${
+                        isNamePublicDraft
+                          ? 'border-[#0369a1] bg-white'
+                          : 'border-[#bae6fd] bg-white/80'
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        {isNamePublicDraft ? (
+                          <Eye className="h-4 w-4 shrink-0 text-[#0369a1]" />
+                        ) : (
+                          <EyeOff className="h-4 w-4 shrink-0 text-[#64748b]" />
+                        )}
+                        <div className="min-w-0">
+                          <div className="text-[12.5px] font-extrabold text-[#0f293a]">
+                            {isNamePublicDraft
+                              ? '公開顯示給其他團員'
+                              : '不公開（僅自己與帶隊教練可見）'}
+                          </div>
+                          <p className="text-[11px] font-medium text-[#64748b]">
+                            {isNamePublicDraft
+                              ? '火柴人對話、排行榜與名單都會顯示此名稱'
+                              : `其他團員看到的仍是「${pendingMember.name}」，僅自己與教練後台可見`}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                          isNamePublicDraft ? 'bg-[#0369a1]' : 'bg-[#cbd5e1]'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                            isNamePublicDraft ? 'translate-x-4' : 'translate-x-0.5'
+                          }`}
+                        />
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isClaiming}
+                      onClick={() =>
+                        handleClaimMember(pendingMember.id, {
+                          customName: nameDraft,
+                          isNamePublic: isNamePublicDraft,
+                        })
+                      }
+                      className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl bg-[#0369a1] text-[14px] font-extrabold text-white shadow-sm transition active:scale-95 disabled:opacity-50"
+                    >
+                      <Lock className="h-4 w-4" />
+                      <span>
+                        {isClaiming ? '鎖定中...' : `確認鎖定「${pendingMember.name}」`}
+                      </span>
+                    </button>
+                  </div>
+                );
+              })()
+            ) : (
+              <p className="mb-3 rounded-2xl border border-[#e7e2d8] bg-[#faf7f2] px-3 py-2 text-[12px] font-semibold text-[#57534e]">
+                👇 先點選下方你的編號，鎖定前可自訂姓名並自由決定是否公開給大家看。
+              </p>
             )}
 
             <div className="grid grid-cols-3 gap-2">
@@ -6040,6 +6725,7 @@ export default function App() {
                 const isClaimedByOther = Boolean(
                   claimInfo && (!user || claimInfo.ownerUid !== user.uid)
                 );
+                const isPending = !isMemberLocked && pendingClaimMemberId === m.id;
                 const isDisabled =
                   !user || isClaiming || isClaimedByOther || (isMemberLocked && !isMine);
 
@@ -6048,15 +6734,24 @@ export default function App() {
                 const done = [...DEFAULT_CHECKLIST, ...(mData.custom || [])].filter(
                   (it) => mData.checked?.[it.id]
                 ).length;
+                const displayName = memberDisplayNames[m.id] || m.name;
+                const isCustomized = displayName !== m.name;
 
                 return (
                   <button
                     key={m.id}
                     type="button"
                     disabled={isDisabled}
-                    onClick={() => handleClaimMember(m.id)}
+                    onClick={() => {
+                      if (isMine) {
+                        closeMemberModal();
+                        return;
+                      }
+                      setSyncError(null);
+                      setPendingClaimMemberId(m.id);
+                    }}
                     className={`relative flex flex-col items-center rounded-2xl border-2 px-2 py-3 transition ${
-                      isMine
+                      isMine || isPending
                         ? 'border-[#0369a1] bg-[#f0f9ff]'
                         : isClaimedByOther
                         ? 'border-[#e5e7eb] bg-[#f3f4f6] opacity-55'
@@ -6071,7 +6766,7 @@ export default function App() {
                     {groupAvatars[m.id] ? (
                       <img
                         src={groupAvatars[m.id]}
-                        alt={m.name}
+                        alt={displayName}
                         className="h-11 w-10 object-contain drop-shadow-sm"
                       />
                     ) : (
@@ -6082,12 +6777,17 @@ export default function App() {
                         {m.emoji}
                       </span>
                     )}
-                    <span className="mt-1.5 text-[14px] font-bold text-[#0f293a]">
-                      {m.name}
+                    <span className="mt-1.5 max-w-full truncate text-[13.5px] font-bold text-[#0f293a]">
+                      {displayName}
                     </span>
+                    {isCustomized && (
+                      <span className="text-[10px] font-semibold text-[#64748b]">
+                        {m.name}
+                      </span>
+                    )}
                     <span
                       className={`mt-0.5 text-[10.5px] font-bold ${
-                        isMine
+                        isMine || isPending
                           ? 'text-[#0369a1]'
                           : isClaimedByOther
                           ? 'text-[#6b7280]'
@@ -6096,6 +6796,8 @@ export default function App() {
                     >
                       {isMine
                         ? '🔒 本人'
+                        : isPending
+                        ? '✨ 已選取'
                         : isClaimedByOther
                         ? '🔒 已認領'
                         : `可認領 · ${done}/${total}`}
@@ -6205,26 +6907,45 @@ export default function App() {
                     return (
                       <>
                         <div className="space-y-1.5">
-                          {lockedList.map((m) => (
-                            <div
-                              key={m.id}
-                              className="flex items-center justify-between rounded-xl border border-[#e7e2d8] bg-white px-3 py-2"
-                            >
-                              <div className="flex items-center gap-2 text-[13px] font-bold text-[#0f293a]">
-                                <span>{m.emoji}</span>
-                                <span>{m.name}</span>
-                              </div>
-                              <button
-                                type="button"
-                                disabled={isClaiming}
-                                onClick={() => handleForceReleaseClaim(m.id)}
-                                className="flex items-center gap-1 rounded-full bg-[#fff7ed] px-3 py-1 text-[12px] font-extrabold text-[#c2410c] transition active:scale-95 disabled:opacity-50"
+                          {lockedList.map((m) => {
+                            const rec = claims[`${activeGroupId}_${m.id}`];
+                            const customName = rec?.customName?.trim();
+                            const coachName = customName || m.name;
+                            return (
+                              <div
+                                key={m.id}
+                                className="flex items-center justify-between gap-2 rounded-xl border border-[#e7e2d8] bg-white px-3 py-2"
                               >
-                                <Unlock className="h-3 w-3" />
-                                <span>強制解鎖</span>
-                              </button>
-                            </div>
-                          ))}
+                                <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] font-bold text-[#0f293a]">
+                                  <span>{m.emoji}</span>
+                                  <span className="truncate">
+                                    {coachName}
+                                    {customName && customName !== m.name ? ` (${m.name})` : ''}
+                                  </span>
+                                  {customName && (
+                                    <span
+                                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                                        rec?.isNamePublic
+                                          ? 'bg-[#e0f2fe] text-[#0369a1]'
+                                          : 'bg-[#f3f4f6] text-[#6b7280]'
+                                      }`}
+                                    >
+                                      {rec?.isNamePublic ? '公開' : '未公開'}
+                                    </span>
+                                  )}
+                                </div>
+                                <button
+                                  type="button"
+                                  disabled={isClaiming}
+                                  onClick={() => handleForceReleaseClaim(m.id)}
+                                  className="flex shrink-0 items-center gap-1 rounded-full bg-[#fff7ed] px-3 py-1 text-[12px] font-extrabold text-[#c2410c] transition active:scale-95 disabled:opacity-50"
+                                >
+                                  <Unlock className="h-3 w-3" />
+                                  <span>強制解鎖</span>
+                                </button>
+                              </div>
+                            );
+                          })}
                         </div>
                         {lockedList.length >= 2 && (
                           <button
@@ -6320,6 +7041,7 @@ export default function App() {
             <CrewPlayground
               activeMemberId={activeMemberId}
               avatars={groupAvatars}
+              displayNames={memberDisplayNames}
               onOpenAvatarCrop={(member) => setCropTargetMember(member)}
               onSelectMember={(id) => {
                 if (!isMemberLocked) {
@@ -6636,15 +7358,21 @@ export default function App() {
               activeGroup={activeGroup}
               activeGroupId={activeGroupId}
               myClaimedMember={myClaimedMember}
+              myCustomName={
+                myClaimedMember
+                  ? claims[`${activeGroupId}_${myClaimedMember.id}`]?.customName?.trim() ||
+                    privateNames[`${activeGroupId}_${myClaimedMember.id}`]?.trim() ||
+                    ''
+                  : ''
+              }
               isLockedCoach={isLockedCoach}
               flights={flights}
+              coachMemberNames={coachMemberRealNames}
               isOpen={openInfoSections.flight}
               onToggle={() => toggleInfoSection('flight')}
               onSaveFlight={handleSaveFlight}
-              onOpenClaimModal={() => {
-                setSyncError(null);
-                setShowMemberModal(true);
-              }}
+              onResetFlight={handleResetFlight}
+              onOpenClaimModal={() => openMemberModal()}
             />
 
             {/* 團隊編成與 LINE 聯繫方式 */}
@@ -6776,10 +7504,8 @@ export default function App() {
                 memberRealNames={coachMemberRealNames}
                 fxJpyPerTwd={FALLBACK_JPY_PER_TWD}
                 onSaveRental={handleSaveRental}
-                onOpenClaimModal={() => {
-                  setSyncError(null);
-                  setShowMemberModal(true);
-                }}
+                onResetRental={handleResetRental}
+                onOpenClaimModal={() => openMemberModal()}
               />
             </CollapsibleInfoSection>
 
@@ -6965,7 +7691,7 @@ export default function App() {
             <section className="rounded-3xl border border-[#e7e2d8] bg-white p-4 shadow-[0_2px_10px_rgba(12,74,110,0.04)]">
               <div className="flex items-center justify-between gap-2">
                 <h1 className="text-[19px] font-extrabold text-[#0f293a]">
-                  {activeMember.emoji} {activeMember.name} 的清單
+                  {activeMember.emoji} {activeMemberDisplayName} 的清單
                 </h1>
                 <span className="shrink-0 rounded-full bg-[#e0f2fe] px-3 py-1 text-[13px] font-extrabold text-[#0369a1]">
                   {completedCount} / {allMemberItems.length}
@@ -6980,19 +7706,16 @@ export default function App() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setSyncError(null);
-                      setShowMemberModal(true);
-                    }}
+                    onClick={() => openMemberModal()}
                     className="shrink-0 rounded-full bg-white px-3 py-1 text-[12px] font-extrabold text-[#0369a1] shadow-2xs transition active:scale-95"
                   >
-                    管理 / 解鎖
+                    管理 / 更名
                   </button>
                 </div>
               ) : (
                 <div className="mt-3 space-y-1.5">
                   <p className="text-[12px] font-semibold text-[#c2410c]">
-                    👇 尚未認領身分，請點選你的編號完成唯一鎖定：
+                    👇 尚未認領身分，點選你的編號即可自訂名稱並完成唯一鎖定：
                   </p>
                   <div className="flex gap-1.5 overflow-x-auto pb-1">
                     {MEMBERS.map((m) => {
@@ -7000,12 +7723,13 @@ export default function App() {
                       const isClaimedByOther = Boolean(
                         claimInfo && (!user || claimInfo.ownerUid !== user.uid)
                       );
+                      const displayName = memberDisplayNames[m.id] || m.name;
                       return (
                         <button
                           key={m.id}
                           type="button"
                           disabled={isClaimedByOther || isClaiming || !user}
-                          onClick={() => handleClaimMember(m.id)}
+                          onClick={() => openMemberModal(m.id)}
                           className={`flex min-h-10 shrink-0 items-center justify-center gap-1 rounded-full border px-3 text-[13px] font-bold transition ${
                             isClaimedByOther
                               ? 'cursor-not-allowed border-[#e5e7eb] bg-[#f3f4f6] text-[#9ca3af]'
@@ -7021,7 +7745,7 @@ export default function App() {
                         >
                           <span>{isClaimedByOther ? '🔒' : m.emoji}</span>
                           <span>
-                            {m.name}
+                            {displayName}
                             {isClaimedByOther ? ' (已認領)' : ''}
                           </span>
                         </button>
@@ -7051,7 +7775,7 @@ export default function App() {
                 type="text"
                 value={newItemText}
                 onChange={(e) => setNewItemText(e.target.value)}
-                placeholder={`幫「${activeMember.name}」新增裝備或行李...`}
+                placeholder={`幫「${activeMemberDisplayName}」新增裝備或行李...`}
                 className="min-h-12 flex-1 rounded-2xl border border-[#e7e2d8] bg-white px-4 text-[15px] text-[#0f293a] placeholder:text-[#9ca3af] focus:border-[#0369a1] focus:outline-none"
               />
               <button
