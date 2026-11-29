@@ -414,7 +414,7 @@ const BASE_TRIP_DAYS: BaseTripDay[] = [
       { time: '睡前', text: '飯店 12F 大浴場泡湯放鬆，整理明日出海裝備與附杯蓋保溫瓶', tag: '整理裝備' },
     ],
     tips: [
-      '【那霸機場搭車簡易動線】國際線入境大廳(1F) → 上 2F 連通道走向國內線 → 依「Yui Rail 單軌電車」指標走天橋到「那霸機場站」購票（可刷西瓜卡/信用卡）→ 搭到「縣廳前站」出站步行 3 分鐘即達飯店（若多人搭計程車約 10–15 分鐘）。',
+      '【那霸機場搭車簡易動線】國際線入境大廳(1F) → 上 2F 連通道走向國內線 → 依「Yui Rail 單軌電車」指標走天橋到「那霸機場站」現金購票（也可刷西瓜卡/信用卡進站）→ 搭到「縣廳前站」出站步行 3 分鐘即達飯店（若多人搭計程車約 10–15 分鐘）。',
       '船家不提供餐點與飲水，請務必於今天先買好明日的「早餐、自備午餐與飲水」（對面 RYUBO 百貨 B1 或附近超商）；容易暈船者請務必今天先在藥妝店買好暈船藥！',
       '本行程僅限使用「一般蛙鞋」（不可使用長蛙鞋）；帶上船的保溫瓶建議選「附杯子款式」，避免船隻搖晃喝熱水燙到。',
     ],
@@ -4555,7 +4555,7 @@ function WhaleGuideTab() {
   const sectionTabs: { id: WhaleGuideSection; label: string }[] = [
     { id: 'behaviors', label: '行為辨識' },
     { id: 'biology', label: '生態檔案' },
-    { id: 'etiquette', label: '攝影禮儀' },
+    { id: 'etiquette', label: '水下禮儀' },
     { id: 'quiz', label: '狀態測驗' },
   ];
 
@@ -4819,7 +4819,7 @@ function WhaleGuideTab() {
         </div>
       )}
 
-      {/* ==================== 3. 攝影禮儀 ==================== */}
+      {/* ==================== 3. 水下禮儀 ==================== */}
       {section === 'etiquette' && (
         <div className="space-y-4">
           <section className="rounded-3xl border border-[#e7e2d8] bg-white p-4">
@@ -4972,7 +4972,7 @@ function WhaleGuideTab() {
               <p className="mt-1 text-[13px] text-[#0369a1]">
                 {correctCount === WHALE_QUIZ_ITEMS.length
                   ? '滿分過關！你已經準備好在慶良間優雅迎接大翅鯨了。'
-                  : '可以回頭複習「行為辨識」與「攝影禮儀」，出海時更有把握。'}
+                  : '可以回頭複習「行為辨識」與「水下禮儀」，出海時更有把握。'}
               </p>
               <button
                 type="button"
