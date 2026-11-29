@@ -1235,18 +1235,22 @@ function sanitizeDecimalInput(val: string): string {
 
 interface CrewPlaygroundProps {
   activeMemberId: string;
+  isMemberLocked?: boolean;
   onSelectMember?: (id: string) => void;
   avatars?: Record<string, string>;
   displayNames?: Record<string, string>;
   onOpenAvatarCrop?: (member: Member) => void;
+  onRequireLock?: () => void;
 }
 
 function CrewPlayground({
   activeMemberId,
+  isMemberLocked = false,
   onSelectMember,
   avatars = {},
   displayNames = {},
   onOpenAvatarCrop,
+  onRequireLock,
 }: CrewPlaygroundProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const figRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -1374,11 +1378,30 @@ function CrewPlayground({
       {onOpenAvatarCrop && (
         <button
           type="button"
-          onClick={() => onOpenAvatarCrop(activeMemberObj)}
-          className="absolute top-3.5 right-3 z-20 flex items-center gap-1 rounded-full border border-[#bae6fd] bg-white/95 px-2.5 py-1 text-[11.5px] font-extrabold text-[#0369a1] shadow-xs backdrop-blur transition active:scale-95"
+          onClick={() => {
+            if (isMemberLocked) {
+              onOpenAvatarCrop(activeMemberObj);
+            } else {
+              onRequireLock?.();
+            }
+          }}
+          className={`absolute top-3.5 right-3 z-20 flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11.5px] font-extrabold shadow-xs backdrop-blur transition active:scale-95 ${
+            isMemberLocked
+              ? 'border-[#bae6fd] bg-white/95 text-[#0369a1]'
+              : 'border-[#e7e2d8] bg-white/90 text-[#64748b]'
+          }`}
         >
-          <Camera className="h-3.5 w-3.5" />
-          <span>換頭像</span>
+          {isMemberLocked ? (
+            <>
+              <Camera className="h-3.5 w-3.5" />
+              <span>換頭像</span>
+            </>
+          ) : (
+            <>
+              <Lock className="h-3 w-3" />
+              <span>鎖定換頭像</span>
+            </>
+          )}
         </button>
       )}
 
@@ -2941,6 +2964,8 @@ function getAvatarKey(groupId: string, memberId: string): string {
 
 interface AvatarCropModalProps {
   initialMember: Member | null;
+  lockedMemberId: string;
+  canEditAllMembers: boolean;
   activeGroupLabel: string;
   avatars: Record<string, string>;
   displayNames?: Record<string, string>;
@@ -2951,6 +2976,8 @@ interface AvatarCropModalProps {
 
 function AvatarCropModal({
   initialMember,
+  lockedMemberId,
+  canEditAllMembers,
   activeGroupLabel,
   avatars,
   displayNames = {},
@@ -2958,7 +2985,9 @@ function AvatarCropModal({
   onSaveAvatar,
   onRemoveAvatar,
 }: AvatarCropModalProps) {
-  const [targetId, setTargetId] = useState(initialMember?.id || 'coach1');
+  const [targetId, setTargetId] = useState(
+    canEditAllMembers ? initialMember?.id || lockedMemberId : lockedMemberId
+  );
   const [imgEl, setImgEl] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1.6);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -3144,28 +3173,42 @@ function AvatarCropModal({
           </button>
         </div>
 
-        {/* 選擇要更換頭像的成員 */}
-        <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
-          {MEMBERS.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => {
-                setTargetId(m.id);
-                setImgEl(null);
-              }}
-              className={`flex min-h-9 shrink-0 items-center gap-1 rounded-full border px-3 text-[12.5px] font-bold transition ${
-                m.id === targetId
-                  ? 'border-transparent text-white shadow-xs'
-                  : 'border-[#e7e2d8] bg-[#faf7f2] text-[#57534e]'
-              }`}
-              style={m.id === targetId ? { backgroundColor: m.color } : undefined}
-            >
-              <span>{m.emoji}</span>
-              <span>{displayNames[m.id] || m.name}</span>
-            </button>
-          ))}
-        </div>
+        {/* 選擇要更換頭像的成員（一般團員鎖定本人不可誤換他人；帶隊教練可協助全團設定） */}
+        {canEditAllMembers ? (
+          <div className="mb-3 space-y-1.5">
+            <p className="text-[11.5px] font-bold text-[#0369a1]">
+              👑 教練權限：可設定自己或協助團員更換頭像
+            </p>
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
+              {MEMBERS.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    setTargetId(m.id);
+                    setImgEl(null);
+                  }}
+                  className={`flex min-h-9 shrink-0 items-center gap-1 rounded-full border px-3 text-[12.5px] font-bold transition ${
+                    m.id === targetId
+                      ? 'border-transparent text-white shadow-xs'
+                      : 'border-[#e7e2d8] bg-[#faf7f2] text-[#57534e]'
+                  }`}
+                  style={m.id === targetId ? { backgroundColor: m.color } : undefined}
+                >
+                  <span>{m.emoji}</span>
+                  <span>{displayNames[m.id] || m.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="mb-3 flex items-center gap-1.5 rounded-2xl border border-[#bae6fd] bg-[#f0f9ff] px-3 py-2 text-[12.5px] font-bold text-[#0c4a6e]">
+            <Lock className="h-3.5 w-3.5 shrink-0 text-[#0369a1]" />
+            <span>
+              已鎖定本人：{targetMember.emoji} {displayNames[targetMember.id] || targetMember.name}（僅可更換自己的頭像）
+            </span>
+          </div>
+        )}
 
         <input
           ref={fileInputRef}
@@ -6051,6 +6094,8 @@ export default function App() {
 
   const handleSaveAvatar = useCallback(
     async (memberId: string, dataUrl: string) => {
+      if (!myClaimedMemberId) return;
+      if (!isLockedCoach && memberId !== myClaimedMemberId) return;
       const avatarKey = getAvatarKey(activeGroupId, memberId);
       setAvatars((prev) => {
         const next = { ...prev, [avatarKey]: dataUrl };
@@ -6082,11 +6127,13 @@ export default function App() {
         console.error('同步火柴人頭像失敗:', err);
       }
     },
-    [user, activeGroupId]
+    [user, activeGroupId, myClaimedMemberId, isLockedCoach]
   );
 
   const handleRemoveAvatar = useCallback(
     async (memberId: string) => {
+      if (!myClaimedMemberId) return;
+      if (!isLockedCoach && memberId !== myClaimedMemberId) return;
       const avatarKey = getAvatarKey(activeGroupId, memberId);
       setAvatars((prev) => {
         const next = { ...prev };
@@ -6114,7 +6161,7 @@ export default function App() {
         console.error('移除火柴人頭像失敗:', err);
       }
     },
-    [user, activeGroupId]
+    [user, activeGroupId, myClaimedMemberId, isLockedCoach]
   );
 
   const openCurrencyConverter = useCallback(() => {
@@ -6463,9 +6510,11 @@ export default function App() {
       )}
 
       {/* ==================== 火柴人頭部貼紙裁切 Modal ==================== */}
-      {cropTargetMember && (
+      {cropTargetMember && myClaimedMemberId && (
         <AvatarCropModal
           initialMember={cropTargetMember}
+          lockedMemberId={myClaimedMemberId}
+          canEditAllMembers={isLockedCoach}
           activeGroupLabel={activeGroup.label}
           avatars={groupAvatars}
           displayNames={memberDisplayNames}
@@ -6807,17 +6856,28 @@ export default function App() {
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                closeMemberModal();
-                setCropTargetMember(activeMember);
-              }}
-              className="mt-3.5 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-2xl border border-[#bae6fd] bg-[#f0f9ff] text-[13px] font-extrabold text-[#0369a1] transition active:scale-95"
-            >
-              <Camera className="h-4 w-4" />
-              <span>設定 / 裁切火柴人照片頭像</span>
-            </button>
+            {isMemberLocked && myClaimedMember ? (
+              <button
+                type="button"
+                onClick={() => {
+                  closeMemberModal();
+                  setCropTargetMember(myClaimedMember);
+                }}
+                className="mt-3.5 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-2xl border border-[#bae6fd] bg-[#f0f9ff] text-[13px] font-extrabold text-[#0369a1] transition active:scale-95"
+              >
+                <Camera className="h-4 w-4" />
+                <span>
+                  {isLockedCoach
+                    ? '設定 / 裁切火柴人照片頭像（教練可協助全團）'
+                    : '設定 / 裁切我的火柴人照片頭像'}
+                </span>
+              </button>
+            ) : (
+              <div className="mt-3.5 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#d6d3d1] bg-[#faf7f2] px-3 text-[12px] font-bold text-[#78716c]">
+                <Lock className="h-3.5 w-3.5 shrink-0" />
+                <span>認領並鎖定身分後，即可設定自己的火柴人照片頭像</span>
+              </div>
+            )}
 
             {/* 帶隊教練密碼強制解鎖區塊 */}
             <div className="mt-3 rounded-2xl border border-[#e7e2d8] bg-[#faf7f2] p-3">
@@ -7040,9 +7100,17 @@ export default function App() {
 
             <CrewPlayground
               activeMemberId={activeMemberId}
+              isMemberLocked={isMemberLocked}
               avatars={groupAvatars}
               displayNames={memberDisplayNames}
-              onOpenAvatarCrop={(member) => setCropTargetMember(member)}
+              onRequireLock={() => openMemberModal()}
+              onOpenAvatarCrop={() => {
+                if (myClaimedMember) {
+                  setCropTargetMember(myClaimedMember);
+                } else {
+                  openMemberModal();
+                }
+              }}
               onSelectMember={(id) => {
                 if (!isMemberLocked) {
                   setPreviewMemberId(id);
