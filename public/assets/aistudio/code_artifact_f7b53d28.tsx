@@ -403,58 +403,58 @@ const BASE_TRIP_DAYS: BaseTripDay[] = [
       { time: '抵達', text: '飛抵那霸機場國際線 1F，出示 Visit Japan Web QR Code 入境領行李', tag: '時差 +1hr' },
       { time: '搭車', text: '【機場→飯店動線】搭手扶梯上 2F 連通道往國內線方向 → 依指標走天橋至單軌「那霸機場站」→ 搭至「縣廳前站」（約 13 分鐘）→ 出站步行約 3 分鐘即達飯店', tag: '單軌 13 分' },
       { time: '入住', text: '抵達「Almont Hotel 那霸縣廳前」，由帶隊教練協助辦理 Check-in 入住', tag: '教練協助入住' },
-      { time: '自由', text: '自由活動與自由覓食（每趟餐食皆為自由選擇），記得順便購買明日出海用的「早餐及簡易午餐」', tag: '買明日早／午餐' },
+      { time: '自由', text: '自由活動與自由覓食（每趟餐食皆為自由選擇），記得購買明日出海用的「早餐、自備午餐與飲水」；會暈船者請務必今天先買好暈船藥！', tag: '買明日早／午餐' },
       { time: '睡前', text: '飯店 12F 大浴場泡湯放鬆，整理明日出海裝備與附杯蓋保溫瓶', tag: '整理裝備' },
     ],
     tips: [
       '【那霸機場搭車簡易動線】國際線入境大廳(1F) → 上 2F 連通道走向國內線 → 依「Yui Rail 單軌電車」指標走天橋到「那霸機場站」購票（可刷西瓜卡/信用卡）→ 搭到「縣廳前站」出站步行 3 分鐘即達飯店（若多人搭計程車約 10–15 分鐘）。',
-      '自由活動期間請務必先買好明日的「早餐及簡易午餐」（飯店對面 RYUBO 百貨 B1 或附近 7-11／全家／Lawson 皆可採買）。',
+      '船家不提供餐點與飲水，請務必於今天先買好明日的「早餐、自備午餐與飲水」（對面 RYUBO 百貨 B1 或附近超商）；容易暈船者請務必今天先在藥妝店買好暈船藥！',
       '本行程僅限使用「一般蛙鞋」（不可使用長蛙鞋）；帶上船的保溫瓶建議選「附杯子款式」，避免船隻搖晃喝熱水燙到。',
     ],
   },
   {
     day: 2,
     badge: '大翅鯨 Day 1',
-    title: '06:10 集合出海 · 慶良間海域尋鯨',
-    route: '06:10 飯店集合 → 碼頭出發 → 外海尋找大翅鯨 → 15:00 返港',
+    title: '06:10 集合出發 · 09:00 慶良間出海尋鯨',
+    route: '06:10 飯店集合 → 09:00 登船出海 → 慶良間海域尋鯨 → 約 15:00 返港',
     theme: '#0c4a6e',
     hotelShort: 'Almont 那霸縣廳前',
     weather: '🌊 水溫 21–22°C · 船上海風偏冷',
     regionGroup: '那霸市區 · 宿 Almont Hotel 那霸縣廳前 (3 晚)',
-    highlights: ['06:10 準時集合', '大翅鯨共游', '自備簡易午餐', '自由活動＆買明日餐'],
+    highlights: ['06:10 準時集合', '09:00–14:30 出海', '水面團隊觀察', '自備午餐＆船上淋浴'],
     timeline: [
       { time: '06:10', text: '飯店集合出發前往碼頭（請先吃完早餐、吃暈船藥，並先換好泳裝！）', tag: '06:10 集合' },
-      { time: '08:00', text: '預計 08:00 出發（也可能 09:00 出發），出海見證人品、尋找大翅鯨！', tag: '出海追鯨' },
-      { time: '12:00', text: '船上享用自備簡易午餐，喝熱飲保暖（保溫瓶建議使用附杯子款式）', tag: '船上午餐' },
-      { time: '15:00', text: '預計 15:00 抵達港口（依當天海況與鯨況調整），返抵飯店清洗裝備與泡大浴場', tag: '依海況調整' },
-      { time: '傍晚', text: '自由活動與自由覓食（每趟餐食皆為自由選擇），記得購買明日出海用的「早餐及簡易午餐」', tag: '買明日早／午餐' },
+      { time: '09:00', text: '登船出海（09:00 – 14:30），先於船上尋找並觀察大翅鯨，視鯨況由船長指示全隊至船尾待命入水', tag: '出海追鯨' },
+      { time: '空檔', text: '船上無固定午餐時間，肚子餓時於航程空檔自行享用自備午餐與飲水（保溫瓶建議附杯子款式）', tag: '船上自備餐' },
+      { time: '15:00', text: '預計約 15:00 返回港口（視天氣與海況調整）；活動結束後船上備有淋浴可沖洗，再返飯店泡大浴場', tag: '依海況調整' },
+      { time: '傍晚', text: '自由活動與自由覓食（每趟餐食皆為自由選擇），記得購買明日出海用的「早餐、自備午餐與飲水」', tag: '買明日早／午餐' },
     ],
     tips: [
-      '出發前請先換好泳裝（外面穿毛巾衣、一般衣服都可以；穿毛巾衣的團員可多帶一套乾衣服，上岸擦乾後可更換）。',
-      '帶上船的保溫瓶建議選擇「附有杯子」的款式，倒在杯子裡喝比較安全，避免船隻搖晃直接就口燙傷。',
-      '本行程僅限穿「一般蛙鞋」（不可穿長蛙鞋）；3 月水溫約 21–22°C，建議備妥 5mm 防寒衣、頭套背心與船潛／防風外套。',
-      '與大翅鯨共游守則：嚴禁觸摸或追逐、聽從教練指示安靜入水、水下攝影請關閉閃光燈。',
+      '請務必自備午餐與飲水！船上無固定用餐時間，餓了就在空檔自行食用；出發前請先換好泳裝，活動結束後船上有淋浴可沖洗並換穿乾衣物。',
+      '【船家下水鐵則】全程僅限於水面與團隊一起停留觀察，嚴禁下潛（禁止自潛／Skin Dive）、禁止跳水與主動追游；本行程僅限穿「一般蛙鞋」（不可穿長蛙鞋）。',
+      '【團隊節奏】有機會下水時全隊於船尾統一入水；若慢了沒跟上切勿單獨游出去，請留船等下次機會！沒看到鯨魚請盡速回船上，先不要脫蛙鞋以利反覆快速再次入水。',
+      '大翅鯨為野生海洋動物，並非 100% 保證能下水相遇，請理解並全程配合船長與教練指示；水下拍攝請關閉閃光燈。',
     ],
   },
   {
     day: 3,
     badge: '大翅鯨 Day 2',
-    title: '06:10 二度出海追鯨 · 國際通採買',
-    route: '06:10 飯店集合 → 碼頭出海尋鯨 → 15:00 返港 → 國際通採買',
+    title: '06:10 二度出海尋鯨 · 國際通採買',
+    route: '06:10 飯店集合 → 09:00 登船出海 → 約 15:00 返港 → 國際通採買',
     theme: '#0f766e',
     hotelShort: 'Almont 那霸縣廳前',
     weather: '🌊 水溫 21–22°C · 注意防風防曬',
     regionGroup: '那霸市區 · 宿 Almont Hotel 那霸縣廳前 (3 晚)',
-    highlights: ['06:10 準時集合', '第二日出海追鯨', '裝備沖洗晾乾', '唐吉訶德 / 市場掃貨'],
+    highlights: ['06:10 準時集合', '09:00–14:30 出海', '船上淋浴＆晾乾裝備', '唐吉訶德 / 市場掃貨'],
     timeline: [
       { time: '06:10', text: '飯店集合前往碼頭（先吃早餐、吃暈船藥、換好泳裝，並確認相機電量）', tag: '06:10 集合' },
-      { time: '08:00', text: '預計 08:00（或 09:00）出海，第二回合尋找大翅鯨與水下共游！', tag: '出海追鯨' },
-      { time: '12:00', text: '船上享用自備簡易午餐與熱飲保暖，持續搜尋鯨魚蹤跡', tag: '船上午餐' },
-      { time: '15:00', text: '預計 15:00 返回港口，回飯店徹底淡水沖洗並晾乾潛水裝備', tag: '晾乾裝備' },
+      { time: '09:00', text: '登船出海（09:00 – 14:30），第二回合於船上尋鯨並依團隊規範進行水面觀察！', tag: '出海追鯨' },
+      { time: '空檔', text: '船上無固定用餐時間，航程空檔自行享用自備午餐與飲水保暖，持續搜尋鯨魚蹤跡', tag: '船上自備餐' },
+      { time: '15:00', text: '預計約 15:00 返回港口（視天氣與海況調整），活動結束可於船上淋浴沖洗，回飯店徹底淡水清洗並晾乾裝備', tag: '晾乾裝備' },
       { time: '18:00', text: '自由活動、自由覓食與最後採買（每趟餐食皆為自由選擇）：唐吉訶德、MaxValu、平和通買伴手禮', tag: '自由活動' },
     ],
     tips: [
-      '與昨日相同：出發前先換好泳裝（穿毛巾衣可帶一套乾衣服上岸換）、保溫瓶建議帶附杯子款式防搖晃燙傷。',
+      '與昨日相同：自備午餐與飲水（船上無固定用餐時間）、先換好泳裝、活動結束可使用船上淋浴；全程嚴禁自潛下潛與跳水，未見鯨魚回船待命時先不要脫蛙鞋。',
       '今天下午回飯店後盡早把防寒衣、一般蛙鞋、毛巾衣沖洗脫水晾乾，明天才好打包進託運行李。',
       '免稅購物滿 ¥5,000（未稅）記得帶護照正本；回台灣嚴禁攜帶任何含肉製品（阿古豬肉乾、未吃完的豬肉蛋飯糰等）與新鮮水果！',
     ],
@@ -476,7 +476,7 @@ const BASE_TRIP_DAYS: BaseTripDay[] = [
       { time: '返程', text: '搭單軌電車（縣廳前站 → 那霸機場站約 13 分鐘）前往機場搭機返台', tag: '單軌 13 分' },
     ],
     tips: [
-      'Almont Hotel 早餐非常有名（有沖繩麵、海葡萄、紅芋甜點等），退房日一定要留時間好好吃！',
+      'Almont Hotel 1F 餐廳「はなもみ」的沖繩鄉土自助早餐口碑很好（06:30–09:30，主打沖繩麵、日替沖繩炒菜與島豆腐料理、縣產豬肉炸物、手作麵包與黑糖布丁等，菜色依當日與季節調整），退房日別忘了留時間享用！',
       '一般蛙鞋、配重帶與潛水裝備請確認航空公司託運行李尺寸與重量規定；鋰電池與行動電源務必手提上機。',
       '那霸機場國內線航廈的伴手禮店比國際線豐富很多，有時間可先去國內線 2F 逛完再走去國際線報到。',
     ],
@@ -491,7 +491,17 @@ function buildTripDays(group: TripGroup): TripDay[] {
 }
 
 // 沖繩那霸精選餐廳
-const OKINAWA_RESTAURANTS = [
+const OKINAWA_RESTAURANTS: {
+  id: string;
+  zh: string;
+  en: string;
+  price: string;
+  walk: string;
+  tag: string;
+  desc: string;
+  query: string;
+  mapUrl?: string;
+}[] = [
   {
     id: 'jacks-steak',
     zh: "傑克牛排館 (Jack's Steak House)",
@@ -571,6 +581,28 @@ const OKINAWA_RESTAURANTS = [
     tag: '在地沖繩麵',
     desc: '國際通二樓的人氣在地沖繩麵，軟骨排骨燉到入口即化，平價又道地。',
     query: 'Okinawa Soba Doraemon Naha',
+  },
+  {
+    id: 'motobu-farm-naha',
+    zh: '燒肉本部牧場 那霸店 (焼肉もとぶ牧場)',
+    en: 'Yakiniku Motobu Farm Naha',
+    price: '¥3,500 – ¥8,500',
+    walk: '飯店步行 3 分鐘',
+    tag: '牧場直營本部牛',
+    desc: '牧場直營的沖繩品牌黑毛和牛「本部牛」燒肉名店！就在久茂地飯店旁，主打特上沙朗、上等牛舌與燒肉拼盤，午間套餐 CP 值高，晚餐建議提前線上預約。',
+    query: 'Yakiniku Motobu Farm Naha Kumoji',
+    mapUrl: 'https://maps.app.goo.gl/ddkDZ29EqBANWqtn9?g_st=il',
+  },
+  {
+    id: 'uomaru-higawa',
+    zh: '魚まる 樋川店 (Uomaru 地魚食堂)',
+    en: 'Uomaru Higawa Naha',
+    price: '¥1,500 – ¥3,000',
+    walk: '車程 6 分鐘 / 步行 16 分鐘',
+    tag: '古民家海鮮食堂',
+    desc: '傳統沖繩古民家改建的鮮魚直營食堂（設有庭院與榻榻米席），主打高 CP 值沖繩縣產海鮮丼、生魚片、奶油燒魚與定食。營業 11:00–16:00、17:00–23:00（週日公休）。',
+    query: 'Uomaru Higawa Naha Okinawa',
+    mapUrl: 'https://maps.app.goo.gl/KfmoukhREdnKPG489?g_st=il',
   },
 ];
 
@@ -870,11 +902,11 @@ const DEFAULT_CHECKLIST: ChecklistItem[] = [
   // 潛水與追鯨裝備
   { id: 'dive-1', cat: '潛水與追鯨裝備', text: '面鏡、呼吸管（下水追鯨必備）' },
   { id: 'dive-2', cat: '潛水與追鯨裝備', text: '防寒衣（3 月水溫 21–22°C，建議 5mm 或加頭套背心）' },
-  { id: 'dive-3', cat: '潛水與追鯨裝備', text: '一般蛙鞋（本行程僅限一般蛙鞋，不可穿長蛙鞋）、襪套、配重帶' },
+  { id: 'dive-3', cat: '潛水與追鯨裝備', text: '一般蛙鞋（本行程僅限一般蛙鞋，不可穿長蛙鞋）、襪套（注意現場全程嚴禁自潛下潛，配重帶依個人需求）' },
   { id: 'dive-4', cat: '潛水與追鯨裝備', text: '毛巾衣、防風外套／有點厚度的雨衣（船上穿防風保暖）' },
-  { id: 'dive-5', cat: '潛水與追鯨裝備', text: '泳裝、一套上岸換穿的乾衣物、防水包（裝手機與乾衣物）' },
-  { id: 'dive-6', cat: '潛水與追鯨裝備', text: '保溫瓶（建議附杯子款式，船上搖晃倒杯喝較安全防燙）' },
-  { id: 'dive-7', cat: '潛水與追鯨裝備', text: '暈船藥（外海追鯨浪大必備，出海前先吃）' },
+  { id: 'dive-5', cat: '潛水與追鯨裝備', text: '泳裝、一套上岸換穿的乾衣物（活動結束後船上有淋浴可沖洗）、防水包' },
+  { id: 'dive-6', cat: '潛水與追鯨裝備', text: '自備出海午餐、飲水與保溫瓶（船上無固定用餐時間；保溫瓶建議附杯子款式防燙）' },
+  { id: 'dive-7', cat: '潛水與追鯨裝備', text: '暈船藥（外海浪大必備，會暈船者請出海前一天先買好、出海前先吃）' },
   // 證件與錢財
   { id: 'doc-1', cat: '證件與錢財', text: '護照正本（免簽 90 天，確認效期）＋ 機票資訊' },
   { id: 'doc-2', cat: '證件與錢財', text: 'Visit Japan Web 登錄完成並截圖 QR Code' },
@@ -906,6 +938,12 @@ const RENTAL_ITEMS = [
 // ============================================================================
 
 function getLocalTodayStr(): string {
+  if (typeof window !== 'undefined') {
+    const param = new URLSearchParams(window.location.search).get('date');
+    if (param && /^\d{4}-\d{2}-\d{2}$/.test(param)) {
+      return param;
+    }
+  }
   const now = new Date();
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, '0');
@@ -931,6 +969,7 @@ function getTripStatus(todayStr: string, tripDays: TripDay[], groupLabel: string
     return {
       phase: 'before' as const,
       defaultDayIdx: 0,
+      daysLeft: diffDays,
       banner: `距離【${groupLabel}】沖繩大翅鯨出發還有 ${diffDays} 天！裝備與人品準備好了嗎 🐋`,
     };
   }
@@ -938,6 +977,7 @@ function getTripStatus(todayStr: string, tripDays: TripDay[], groupLabel: string
     return {
       phase: 'after' as const,
       defaultDayIdx: tripDays.length - 1,
+      daysLeft: null as number | null,
       banner: `【${groupLabel}】沖繩大翅鯨之旅圓滿結束，感謝大海與每一位潛伴 🌊`,
     };
   }
@@ -948,8 +988,151 @@ function getTripStatus(todayStr: string, tripDays: TripDay[], groupLabel: string
   return {
     phase: 'during' as const,
     defaultDayIdx: idx,
+    daysLeft: null as number | null,
     banner: `【${groupLabel}】Day ${idx + 1} 進行中 · 祝今天風平浪靜、大翅鯨爆棚 🐋`,
   };
+}
+
+function FlipDigitTile({
+  targetDigit,
+  delayMs,
+}: {
+  targetDigit: number;
+  delayMs: number;
+}) {
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const [state, setState] = useState(() => {
+    const initial = prefersReducedMotion ? targetDigit : (targetDigit + 7) % 10;
+    return {
+      current: initial,
+      previous: initial,
+      flipKey: 0,
+      isFlipping: false,
+    };
+  });
+  const hasPlayedIntroRef = useRef(prefersReducedMotion);
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setState({
+        current: targetDigit,
+        previous: targetDigit,
+        flipKey: 0,
+        isFlipping: false,
+      });
+      return;
+    }
+
+    const timers: number[] = [];
+
+    if (!hasPlayedIntroRef.current) {
+      const steps = [
+        (targetDigit + 8) % 10,
+        (targetDigit + 9) % 10,
+        targetDigit,
+      ];
+      steps.forEach((nextDigit, stepIdx) => {
+        const t = window.setTimeout(() => {
+          setState((prev) => ({
+            previous: prev.current,
+            current: nextDigit,
+            flipKey: prev.flipKey + 1,
+            isFlipping: true,
+          }));
+        }, delayMs + stepIdx * 220);
+        timers.push(t);
+      });
+      const settle = window.setTimeout(() => {
+        hasPlayedIntroRef.current = true;
+        setState((prev) => ({
+          ...prev,
+          previous: prev.current,
+          isFlipping: false,
+        }));
+      }, delayMs + (steps.length - 1) * 220 + 360);
+      timers.push(settle);
+    } else {
+      const t = window.setTimeout(() => {
+        setState((prev) => {
+          if (prev.current === targetDigit) return prev;
+          return {
+            previous: prev.current,
+            current: targetDigit,
+            flipKey: prev.flipKey + 1,
+            isFlipping: true,
+          };
+        });
+      }, delayMs);
+      timers.push(t);
+
+      const settle = window.setTimeout(() => {
+        setState((prev) => ({
+          ...prev,
+          previous: prev.current,
+          isFlipping: false,
+        }));
+      }, delayMs + 360);
+      timers.push(settle);
+    }
+
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [targetDigit, delayMs, prefersReducedMotion]);
+
+  return (
+    <span className="flip-digit-card" aria-hidden="true">
+      {/* 靜態上半部：顯示即將露出的目標數字 */}
+      <span className="flip-digit-half flip-digit-half--top">
+        <span className="flip-digit-glyph">{state.current}</span>
+      </span>
+
+      {/* 靜態下半部：翻頁過程中保留舊數字，完成後顯示目標數字 */}
+      <span className="flip-digit-half flip-digit-half--bottom">
+        <span className="flip-digit-glyph">
+          {state.isFlipping ? state.previous : state.current}
+        </span>
+      </span>
+
+      {/* 翻轉動態葉片 */}
+      {state.isFlipping && (
+        <React.Fragment key={state.flipKey}>
+          <span className="flip-digit-half flip-digit-half--top flip-digit-flap--top">
+            <span className="flip-digit-glyph">{state.previous}</span>
+          </span>
+          <span className="flip-digit-half flip-digit-half--bottom flip-digit-flap--bottom">
+            <span className="flip-digit-glyph">{state.current}</span>
+          </span>
+        </React.Fragment>
+      )}
+
+      <span className="flip-digit-seam" />
+    </span>
+  );
+}
+
+function FlipCountdownDigits({ value }: { value: number }) {
+  const digits = String(Math.max(0, Math.floor(value)))
+    .split('')
+    .map((ch) => Number(ch));
+
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 align-middle"
+      aria-label={`倒數 ${value} 天`}
+    >
+      {digits.map((digit, idx) => (
+        <FlipDigitTile
+          key={`${digits.length}-${idx}`}
+          targetDigit={digit}
+          delayMs={120 + idx * 95}
+        />
+      ))}
+    </span>
+  );
 }
 
 function formatNumber(num: number, decimals = 0): string {
@@ -1051,10 +1234,11 @@ function CrewPlayground({
 
         const el = figRefs.current[a.id];
         if (el) {
-          el.dataset.motion = a.walking ? 'walk' : 'stand';
-          el.style.transform = `translate(${a.x.toFixed(1)}px, ${a.jumpY.toFixed(
+          const isJumping = a.jumpY < 0 || a.jumpVel !== 0;
+          el.dataset.motion = isJumping ? 'jump' : a.walking ? 'walk' : 'stand';
+          el.style.transform = `translate3d(${a.x.toFixed(1)}px, ${a.jumpY.toFixed(
             1
-          )}px) scaleX(${a.dir})`;
+          )}px, 0) scaleX(${a.dir})`;
         }
       });
 
@@ -1154,7 +1338,7 @@ function CrewPlayground({
             onClick={() => handleTapMember(m)}
             data-motion="walk"
             className="crew-fig absolute bottom-[18px] left-0 flex w-[44px] flex-col items-center focus:outline-none"
-            style={{ height: `${m.height}px`, willChange: 'transform' }}
+            style={{ height: `${m.height}px` }}
           >
             {m.hasCrown && (
               <span
@@ -3869,6 +4053,7 @@ type InfoSectionKey =
   | 'calc'
   | 'flight'
   | 'line'
+  | 'boatRules'
   | 'rental'
   | 'hotel'
   | 'food'
@@ -4055,9 +4240,9 @@ const WHALE_BEHAVIORS: WhaleBehaviorEntry[] = [
     meaning:
       '新生幼鯨閉氣能力仍在發展且需頻繁哺乳與休息；沖繩慶良間一帶冬季水溫較暖、部分珊瑚礁周圍風浪相對平緩，被認為較有利於母子鯨減少能量消耗。',
     underwaterCue:
-      '這類相遇對人為干擾高度敏感。母鯨通常會留意周遭動靜並保護幼鯨；若泳客隨意下潛逼近，容易引發護幼反應或促使母鯨帶離幼鯨而結束相遇。',
+      '沖繩規範全程禁止自潛下潛（No Skin Dive），面對母子鯨更對人為干擾高度敏感。母鯨會隨時留意周遭動靜保護幼鯨；任何下潛或逼近動作都容易引發護幼反應，或促使母鯨帶離幼鯨而結束相遇。',
     photoTip:
-      '全程維持水面水平浮潛、減少水花與動作，待幼鯨自然浮上水面換氣時以自然光平視拍攝，切勿主動游近。',
+      '全程維持水面水平浮潛、與團隊集中停留並減少水花與動作，待幼鯨自然浮上水面換氣時以自然光平視拍攝，切勿主動游近。',
   },
   {
     id: 'fluke-dive',
@@ -4073,7 +4258,7 @@ const WHALE_BEHAVIORS: WhaleBehaviorEntry[] = [
     meaning:
       '通常表示這輪水面換氣結束、個體準備進行角度較陡的下潛，之後可能在水下停留數分鐘至十餘分鐘以上，實際時間依活動狀態而異。',
     underwaterCue:
-      '水下看到鯨魚頭部下壓、背部大幅彎曲準備下潛時，切勿追著尾鰭下壓；保持原位目送即可安全記錄背影與尾鰭展開的瞬間。',
+      '水下看到鯨魚頭部下壓、背部大幅彎曲準備下潛時，保持水面原位目送即可；若視線內已看不到鯨魚，依指示盡速回船上準備下一次機會。',
     photoTip:
       '舉尾那 2–3 秒是拍攝尾鰭腹面紋路（Fluke ID）與水下光束的絕佳時機，建議提前將快門設在 1/320s 以上等待。',
   },
@@ -4107,33 +4292,38 @@ const WHALE_BIOLOGY_FACTS = [
 const WHALE_ETIQUETTE_RULES = [
   {
     num: '01.',
-    title: '絕不追逐、不攔截游動路線',
-    body: '永遠由側前方適當距離靜音入水，把主導權留給鯨魚。切勿猛踢蛙鞋從正後方追趕或包圍鯨群。',
+    title: '全程水面團隊觀察・嚴禁自潛下潛（No Skin Dive）',
+    body: '依沖繩船家規範，禁止主動追著鯨魚游、全程嚴禁自由潛水下壓（No skin dive）；入水後一律維持水面浮潛，與團隊集中停留觀察。',
   },
   {
     num: '02.',
-    title: '滑入式靜音入水（Slide-in）',
-    body: '禁止跨步式跳水或翻滾落水，避免巨大水花與氣泡驚擾鯨魚；入水後保持身體水平、動作緩慢。',
+    title: '先於船上尋鯨 → 船尾集合待命、統一入水',
+    body: '出海後先在船上尋找並觀察鯨魚動向；經船長評估有機會入水時，全隊迅速至船尾（Boat back side）著裝待命並一起入水。',
   },
   {
     num: '03.',
-    title: '面對母子鯨維持水面浮潛，不隨意下潛',
-    body: '母子鯨對上方干擾特別敏感，任意自由潛水下壓容易引發護幼反應或促使母鯨帶幼鯨離去，縮短觀察機會。',
+    title: '慢了沒跟上請留船，禁止獨自游出去',
+    body: '若穿裝較慢沒跟上團隊入水時機，嚴禁自己單獨下水或游出去追趕！請留在船上等待下一次下水機會，確保全隊安全與節奏一致。',
   },
   {
     num: '04.',
-    title: '全程關閉閃光燈與水下補光燈',
-    body: '嚴禁使用閃光燈（Strobe）或強力手電筒照射鯨魚眼睛，善用慶良間高能見度的自然光拍攝即可。',
+    title: '嚴禁跳水，輕緩滑入式安靜靠近',
+    body: '禁止跳水、跨步入水或翻滾落水，避免巨大水花與氣泡驚擾鯨魚；請輕柔滑入水中、放慢動作並溫和觀察。',
   },
   {
     num: '05.',
-    title: '留意警戒與干擾徵兆、即時拉開距離',
-    body: '原則維持安全觀察距離（依現場船隻規範；若鯨魚主動靠近則保持靜止、絕不觸碰）。若出現連續拍尾、噴出大量氣泡或突然轉向加速等變化，立刻配合退開。',
+    title: '看不到鯨魚立即回船，先不脫蛙鞋隨時待命',
+    body: '若入水後看不到鯨魚蹤跡，請盡速返回船上準備下一回合；等待下一次機會期間請勿脫下蛙鞋（Keep fins on），以利反覆快速再次入水。',
   },
   {
     num: '06.',
-    title: '統一聽從船長與帶隊教練手勢',
-    body: '沖繩追鯨有嚴格海域規範，每次入水人數、停留時間與上船撤離時機皆以船長與教練指示為準；且全團禁用長蛙鞋。',
+    title: '全程關閉閃光燈，留意警戒徵兆即退開',
+    body: '嚴禁使用閃光燈（Strobe）或強力補光燈，絕不觸碰鯨魚；若出現連續拍尾、噴出大量氣泡或突然轉向加速等變化，立刻配合退開。',
+  },
+  {
+    num: '07.',
+    title: '尊重野生自然，不保證 100% 下水相遇',
+    body: '大翅鯨為野生海洋動物，並非 100% 保證能下水觀察；每次入水人數、停留與撤離時機一律聽從船長與教練指示（全團禁用長蛙鞋）。',
   },
 ];
 
@@ -4150,13 +4340,13 @@ const WHALE_QUIZ_ITEMS: WhaleQuizItem[] = [
     id: 'q1',
     question: '水下看到母鯨停在約 10 公尺深處休息、幼鯨自行浮上水面換氣時，最合適的做法是？',
     options: [
-      '立刻深潛到母鯨正上方近距離自拍',
-      '保持水面水平靜止浮潛，輕柔呼吸並保持安全距離',
+      '立刻自由潛水下壓到母鯨正上方近距離自拍',
+      '保持水面水平靜止浮潛，與團隊集中停留並保持安全距離',
       '大力踢蛙鞋游到幼鯨與母鯨中間',
     ],
     correctIdx: 1,
     explanation:
-      '母子鯨休息時對上方下潛與明顯水花相當敏感。維持水面平穩浮潛、減少動作與噪音，較能降低干擾並自然延續觀察時間。',
+      '沖繩船家規範全程嚴禁自潛下潛（No Skin Dive），且母子鯨休息時對上方干擾與水花特別敏感。維持水面平穩浮潛、與團隊一起安靜觀察才能安全延續相遇時間。',
   },
   {
     id: 'q2',
@@ -4193,6 +4383,30 @@ const WHALE_QUIZ_ITEMS: WhaleQuizItem[] = [
     correctIdx: 0,
     explanation:
       '拱背舉尾通常表示這輪水面換氣結束、準備下潛（停留時間從數分鐘到十餘分鐘不等）；成鯨尾鰭腹面的黑白斑紋與後緣缺刻具高度個體辨識度，也是海洋研究常用的紀錄部位。',
+  },
+  {
+    id: 'q5',
+    question: '船長宣布可以從船尾入水，但你還沒戴好面鏡慢了一步、團隊已經游出去了，這時候應該怎麼辦？',
+    options: [
+      '趕快從船邊跳水，自己全速游過去追上大家',
+      '留在船上等待下一次下水機會，禁止單獨下水追趕',
+      '請船長開船直接撞向鯨魚旁邊讓你下水',
+    ],
+    correctIdx: 1,
+    explanation:
+      '依沖繩船家規範：沒跟上團隊入水時機時，嚴禁自己單獨游出去，請乖乖留在船上等待下一次入水機會，避免落單風險或驚擾鯨群。',
+  },
+  {
+    id: 'q6',
+    question: '入水後發現鯨魚已經游遠看不到，依指示回到船上準備下一回合時，蛙鞋該怎麼處理？',
+    options: [
+      '立刻脫掉蛙鞋收進裝備袋，等下一次找到鯨魚再慢慢穿',
+      '先不要脫下蛙鞋，在船尾保持隨時可快速再次下水的狀態',
+      '把蛙鞋換成自由潛水長蛙鞋以便下潛追趕',
+    ],
+    correctIdx: 1,
+    explanation:
+      '追鯨常需反覆上下船把握短暫窗口，依船家指示回船後先不要脫蛙鞋（Keep fins on），才能在下次機會來臨時全隊迅速從船尾入水；且本行程全程禁用長蛙鞋。',
   },
 ];
 
@@ -4539,7 +4753,7 @@ function WhaleGuideTab() {
               沖繩追鯨觀察與水下禮儀
             </h2>
             <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#57534e]">
-              理想的水下紀錄，來自在低干擾前提下與鯨魚自然相遇的時刻。出發前請全團熟記以下 6 項原則：
+              理想的水下紀錄，來自在低干擾前提下與鯨魚自然相遇的時刻。出發前請全團熟記以下 {WHALE_ETIQUETTE_RULES.length} 項沖繩船家與觀察原則：
             </p>
 
             <ol className="mt-3 divide-y divide-[#ede8df]">
@@ -4580,8 +4794,8 @@ function WhaleGuideTab() {
                 <span className="text-right">關閃光燈、順光拍清澈細節，或逆光拍慶良間丁達爾光束</span>
               </div>
               <div className="flex items-start justify-between gap-3 pt-2.5">
-                <span className="shrink-0 font-bold text-[#0f293a]">裝備規範</span>
-                <span className="text-right">使用一般蛙鞋（禁止長蛙鞋），防寒衣與手腕防丟繩必備</span>
+                <span className="shrink-0 font-bold text-[#0f293a]">裝備與動線</span>
+                <span className="text-right">限用一般蛙鞋（禁長蛙鞋）、全程水面觀察禁自潛；回船待命先不脫蛙鞋</span>
               </div>
             </div>
           </section>
@@ -4723,9 +4937,11 @@ export default function App() {
     () => getTripStatus(todayStr, tripDays, `${activeGroup.label} ${activeGroup.dateRange}`),
     [todayStr, tripDays, activeGroup]
   );
+  const isTripDay1Today = todayStr === tripDays[0]?.isoDate;
 
   const [activeTab, setActiveTab] = useState<'today' | 'itinerary' | 'map' | 'whales' | 'info' | 'checklist'>('today');
   const [selectedDayIdx, setSelectedDayIdx] = useState(tripStatus.defaultDayIdx);
+  const [dismissDay1Banner, setDismissDay1Banner] = useState(false);
 
   // 雲端登入與跨裝置即時同步狀態
   const [user, setUser] = useState<AppUser | null>(null);
@@ -4758,6 +4974,7 @@ export default function App() {
     calc: true,
     flight: false,
     line: false,
+    boatRules: true,
     rental: false,
     hotel: false,
     food: false,
@@ -4775,6 +4992,7 @@ export default function App() {
       calc: open,
       flight: open,
       line: open,
+      boatRules: open,
       rental: open,
       hotel: open,
       food: open,
@@ -5886,6 +6104,44 @@ export default function App() {
 
       {/* ==================== 主內容區 (max-w-md) ==================== */}
       <main className="mx-auto w-full max-w-md px-4 pt-3.5 pb-28">
+        {/* 第 1 天入境提醒卡片 */}
+        {isTripDay1Today && !dismissDay1Banner && (
+          <div
+            role="status"
+            className="mb-3.5 flex items-start gap-3 rounded-2xl border border-[#93c5fd] bg-[#eff6ff] px-4 py-3 text-[#1e3a8a] shadow-xs"
+          >
+            <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#dbeafe] text-[#1d4ed8]">
+              <Info className="h-4 w-4" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] font-extrabold text-[#1d4ed8]">
+                Day 1 出發入境提醒
+              </p>
+              <p className="mt-0.5 text-[14px] font-bold leading-snug text-[#1e3a8a]">
+                記得檢查 Visit Japan Web QR Code 並領取行李
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('info');
+                  setOpenInfoSections((prev) => ({ ...prev, vjw: true }));
+                }}
+                className="mt-1.5 inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[#1d4ed8] underline underline-offset-2"
+              >
+                <span>查看 Visit Japan Web 與入境資訊</span>
+              </button>
+            </div>
+            <button
+              type="button"
+              aria-label="關閉提醒"
+              onClick={() => setDismissDay1Banner(true)}
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#3b82f6] transition hover:bg-[#dbeafe] active:scale-95"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
         {/* ---------- TAB 1: 今天 ---------- */}
         {activeTab === 'today' && (
           <div className="space-y-4">
@@ -5921,8 +6177,29 @@ export default function App() {
               }}
             />
 
-            <div className="rounded-3xl bg-[#0c4a6e] px-5 py-4 text-[17px] font-bold leading-snug text-white shadow-sm">
-              {tripStatus.banner}
+            <div className="rounded-3xl bg-[#0c4a6e] px-5 py-4 text-white shadow-sm">
+              {tripStatus.phase === 'before' && tripStatus.daysLeft !== null ? (
+                <div className="space-y-2.5">
+                  <p className="text-[13.5px] font-bold text-[#bae6fd]">
+                    距離【{activeGroup.label} {activeGroup.dateRange}】沖繩大翅鯨出發還有
+                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-end gap-2">
+                      <FlipCountdownDigits value={tripStatus.daysLeft} />
+                      <span className="pb-1 text-[16px] font-extrabold text-[#e0f2fe]">
+                        天
+                      </span>
+                    </div>
+                    <span className="text-[13.5px] font-bold text-white/95">
+                      裝備與人品準備好了嗎 🐋
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-[17px] font-bold leading-snug">
+                  {tripStatus.banner}
+                </div>
+              )}
             </div>
 
             <div className="flex items-center justify-between gap-2">
@@ -6266,6 +6543,62 @@ export default function App() {
               </div>
             </CollapsibleInfoSection>
 
+            {/* 當地船家出海規範與須知 */}
+            <CollapsibleInfoSection
+              title="當地船家出海規範與須知"
+              subtitle="登船 09:00–14:30 · 嚴禁自潛下潛 · 自備午膳飲水"
+              subtitleClass="text-[#0369a1]"
+              icon={<Waves className="h-5 w-5" />}
+              iconBgClass="bg-[#e0f2fe] text-[#0369a1]"
+              borderClass="border-[#bae6fd]"
+              shadowClass="shadow-[0_2px_10px_rgba(3,105,161,0.08)]"
+              isOpen={openInfoSections.boatRules}
+              onToggle={() => toggleInfoSection('boatRules')}
+            >
+              <div className="space-y-3 text-[13.5px] leading-relaxed text-[#0f293a]">
+                <div className="grid grid-cols-1 gap-2 rounded-2xl bg-[#f0f9ff] p-3.5">
+                  <p>
+                    <strong className="text-[#0369a1]">⏰ 登船與返港時間：</strong>
+                    登船出海約 <strong>09:00 – 14:30</strong>，預計約 <strong>15:00</strong> 返回港口（視當天氣候與海況調整）。
+                  </p>
+                  <p>
+                    <strong className="text-[#0369a1]">🍱 午餐與飲水：</strong>
+                    請務必<strong>自備午餐與飲水</strong>；船上<strong>無固定用餐時間</strong>，肚子餓時於航程空檔自行食用。
+                  </p>
+                  <p>
+                    <strong className="text-[#0369a1]">🚿 船上淋浴與暈船藥：</strong>
+                    船上備有<strong>淋浴設備</strong>，活動結束後可先沖洗；容易暈船者請務必於<strong>出海前一天先買好暈船藥</strong>。
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#fde68a] bg-[#fffbeb] p-3.5 text-[#78350f]">
+                  <p className="mb-2 text-[14px] font-extrabold text-[#92400e]">
+                    🐋 Whale Swim Okinawa 必守規範
+                  </p>
+                  <ul className="space-y-1.5 text-[13.5px]">
+                    <li>
+                      • <strong>嚴禁下潛（No Skin Dive）與追游：</strong>全程僅能於水面隨團隊一起停留觀察。
+                    </li>
+                    <li>
+                      • <strong>船上尋鯨 → 船尾統一待命：</strong>先於船上搜尋觀察鯨魚，有機會下水時全隊至船尾集合、一起入水。
+                    </li>
+                    <li>
+                      • <strong>慢了沒跟上請留船：</strong>錯過入水時機<strong>禁止單獨游出去</strong>，請留船等下一次機會。
+                    </li>
+                    <li>
+                      • <strong>禁止跳水：</strong>嚴禁跳水或撲通入水，需輕緩安靜滑入水中溫和靠近。
+                    </li>
+                    <li>
+                      • <strong>看不到鯨魚立即回船、先別脫蛙鞋：</strong>回船等待下一次機會期間請保持穿著蛙鞋，以便快速反覆再次下水。
+                    </li>
+                    <li>
+                      • <strong>尊重野生自然：</strong>大翅鯨為野生海洋動物，<strong>不保證 100% 能下水觀察</strong>，請理解並同意行程安排。
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </CollapsibleInfoSection>
+
             {/* 裝備租借費用（現場繳交日幣） */}
             <CollapsibleInfoSection
               title="裝備租借費用"
@@ -6332,7 +6665,7 @@ export default function App() {
             {/* 沖繩那霸美食推薦 */}
             <CollapsibleInfoSection
               title="沖繩那霸美食推薦"
-              subtitle={`皆位於飯店步行可達範圍 · ${OKINAWA_RESTAURANTS.length} 間精選`}
+              subtitle={`那霸市區與飯店周邊精選 · ${OKINAWA_RESTAURANTS.length} 間`}
               icon={<Utensils className="h-5 w-5" />}
               iconBgClass="bg-[#fff7ed] text-[#c2410c]"
               isOpen={openInfoSections.food}
@@ -6359,9 +6692,12 @@ export default function App() {
                       {r.desc}
                     </p>
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        r.query
-                      )}`}
+                      href={
+                        r.mapUrl ??
+                        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                          r.query
+                        )}`
+                      }
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-2 inline-flex items-center gap-1 text-[13px] font-bold text-[#0369a1]"
@@ -6458,8 +6794,8 @@ export default function App() {
                 <div className="flex items-start gap-2">
                   <Waves className="mt-0.5 h-4 w-4 shrink-0 text-[#0369a1]" />
                   <span>
-                    <strong>3 月追鯨保暖：</strong>
-                    水溫約 21–22°C、船上風大，務必備妥防寒衣、毛巾衣、厚防風外套／雨衣與長效暈船藥。
+                    <strong>3 月追鯨保暖與淋浴：</strong>
+                    水溫約 21–22°C、船上風大，請備妥防寒衣、毛巾衣、厚防風外套／雨衣與前一天先買好的暈船藥；活動結束後船上有淋浴可沖洗。
                   </span>
                 </div>
               </div>
