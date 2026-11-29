@@ -145,6 +145,7 @@ interface Place {
   phone?: string;
   desc: string;
   query: string;
+  mapUrl?: string;
 }
 
 interface ChecklistItem {
@@ -802,6 +803,68 @@ const PLACES: Place[] = [
     query: 'Oniku no Isshin Kumoji Naha',
   },
   {
+    id: 'pork-tamago',
+    zh: '豬肉蛋飯糰 牧志市場本店',
+    en: 'Pork Tamago Onigiri Makishi',
+    region: '牧志市場',
+    category: '美食',
+    days: '推薦美食',
+    dayNums: [1, 2, 3, 4],
+    coords: [127.68875, 26.21398],
+    desc: '飯店步行 11 分鐘！現做炸蝦、苦瓜天婦羅、島豆腐厚蛋配午餐肉飯糰，沖繩靈魂早餐。',
+    query: 'Pork Tamago Onigiri Makishi Market',
+  },
+  {
+    id: 'danbo-ramen',
+    zh: '暖暮拉麵 那霸牧志店',
+    en: 'Ramen Danbo Naha Makishi',
+    region: '國際通牧志',
+    category: '美食',
+    days: '推薦美食',
+    dayNums: [1, 2, 3, 4],
+    coords: [127.68731, 26.21787],
+    desc: '飯店步行 11 分鐘！國際通人氣排隊九州豚骨拉麵，烈火拉麵與煎餃超受歡迎。',
+    query: 'Ramen Danbo Naha Makishi',
+  },
+  {
+    id: 'soba-doraemon',
+    zh: '沖繩麵 どらえもん (國際通)',
+    en: 'Okinawa Soba Doraemon Kokusai-dori',
+    region: '那霸久茂地',
+    category: '美食',
+    days: '推薦美食',
+    dayNums: [1, 2, 3, 4],
+    coords: [127.68174, 26.21426],
+    desc: '飯店步行 6 分鐘！國際通二樓人氣在地沖繩麵，軟骨排骨燉到入口即化，平價又道地。',
+    query: 'Okinawa Soba Doraemon Naha',
+  },
+  {
+    id: 'motobu-farm-naha',
+    zh: '燒肉本部牧場 那霸店 (焼肉もとぶ牧場)',
+    en: 'Yakiniku Motobu Farm Naha',
+    region: '那霸久茂地',
+    category: '美食',
+    days: '推薦美食',
+    dayNums: [1, 2, 3, 4],
+    coords: [127.67942, 26.21546],
+    desc: '飯店步行 3 分鐘！牧場直營沖繩品牌黑毛和牛「本部牛」燒肉名店（久茂地 MK 大樓 3F），午間套餐 CP 值高、晚餐建議預約。',
+    query: 'Yakiniku Motobu Farm Naha Kumoji',
+    mapUrl: 'https://maps.app.goo.gl/ddkDZ29EqBANWqtn9?g_st=il',
+  },
+  {
+    id: 'uomaru-higawa',
+    zh: '魚まる 樋川店 (Uomaru 地魚食堂)',
+    en: 'Uomaru Higawa Naha',
+    region: '那霸樋川',
+    category: '美食',
+    days: '推薦美食',
+    dayNums: [1, 2, 3, 4],
+    coords: [127.69123, 26.2089],
+    desc: '車程 6 分鐘／步行 16 分鐘！傳統古民家改建的鮮魚直營食堂，主打高 CP 值縣產海鮮丼、生魚片與奶油燒魚（週日公休）。',
+    query: 'Uomaru Higawa Naha Okinawa',
+    mapUrl: 'https://maps.app.goo.gl/KfmoukhREdnKPG489?g_st=il',
+  },
+  {
     id: 'ryubo-b1',
     zh: 'RYUBO 琉貿百貨 B1 超市',
     en: 'RYUBO Department Store',
@@ -812,6 +875,18 @@ const PLACES: Place[] = [
     coords: [127.6788, 26.2142],
     desc: '就在飯店正對面！步行 1 分鐘買水果、飲料、熟食與伴手禮。',
     query: 'RYUBO Department Store Naha',
+  },
+  {
+    id: 'daikoku-kokusai',
+    zh: '大國藥妝 國際通入口店',
+    en: 'Daikoku Drug Kokusai-dori',
+    region: '縣廳前國際通',
+    category: '超市',
+    days: '藥妝・暈船藥',
+    dayNums: [1, 2, 3, 4],
+    coords: [127.68076, 26.21403],
+    desc: '飯店步行 4 分鐘！Day 1 採買日本白兔牌暈船藥（Aneron）、海洋友善防曬與日用藥妝首選。',
+    query: 'Daikoku Drug Kokusai-dori Naha',
   },
   {
     id: 'donki-kokusai',
@@ -827,14 +902,14 @@ const PLACES: Place[] = [
   },
   {
     id: 'makishi-market',
-    zh: '第一牧志公設市場 & 豬肉蛋飯糰',
+    zh: '第一牧志公設市場 & 平和通',
     en: 'First Makishi Public Market',
     region: '牧志市場',
     category: '超市',
     days: '推薦超市',
     dayNums: [1, 3, 4],
     coords: [127.6885, 26.2141],
-    desc: '沖繩那霸廚房！必吃豬肉蛋飯糰本店，並可採買海葡萄、雪鹽、紅芋塔。',
+    desc: '沖繩那霸廚房！採買海葡萄、雪鹽、紅芋塔、島辣椒泡盛，還能 1F 挑海鮮 2F 代客料理。',
     query: 'First Makishi Public Market Naha',
   },
   {
@@ -2069,9 +2144,12 @@ function OkinawaMapTab() {
               <ChevronLeft className="h-5 w-5" />
             </button>
             <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                selectedPlace.query
-              )}`}
+              href={
+                selectedPlace.mapUrl ??
+                `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  selectedPlace.query
+                )}`
+              }
               target="_blank"
               rel="noopener noreferrer"
               className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#0369a1] px-3 text-[14px] font-bold text-white transition active:scale-95"
