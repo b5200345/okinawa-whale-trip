@@ -410,11 +410,11 @@ const BASE_TRIP_DAYS: BaseTripDay[] = [
     hotelShort: 'Almont 那霸縣廳前',
     weather: '🌤️ 17–22°C · 早晚微涼帶防風外套',
     regionGroup: '那霸市區 · 宿 Almont Hotel 那霸縣廳前 (3 晚)',
-    highlights: ['抵達那霸＆簡易動線', '教練協助入住', '自由活動＆美食', '買明日早／午餐'],
+    highlights: ['抵達那霸＆簡易動線', '辦理飯店入住', '自由活動＆美食', '買明日早／午餐'],
     timeline: [
       { time: '抵達', text: '飛抵那霸機場國際線 1F，出示 Visit Japan Web QR Code 入境領行李', tag: '時差 +1hr' },
       { time: '搭車', text: '從那霸機場搭單軌前往「縣廳前站」（詳細機場搭車與購票動線請見下方「今日小提醒」）', tag: '單軌 13 分' },
-      { time: '入住', text: '抵達「Almont Hotel 那霸縣廳前」，由帶隊教練協助辦理 Check-in 入住', tag: '教練協助入住' },
+      { time: '入住', text: '抵達「Almont Hotel 那霸縣廳前」，辦理 Check-in 入住', tag: '辦理入住' },
       { time: '自由', text: '自由活動與自由覓食（每趟餐食皆為自由選擇），記得購買明日出海用的「早餐、自備午餐與飲水」；會暈船者請務必今天先買好暈船藥！', tag: '買明日早／午餐' },
       { time: '睡前', text: '飯店 12F 大浴場泡湯放鬆，整理明日出海裝備與附杯蓋保溫瓶', tag: '整理裝備' },
     ],
