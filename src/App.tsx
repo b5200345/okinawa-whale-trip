@@ -98,6 +98,7 @@ interface TripGroup {
   label: string;
   dateRange: string;
   fullRange: string;
+  memberCount: number;
   daysMeta: DayMeta[];
 }
 
@@ -238,7 +239,7 @@ const appId =
     : import.meta?.env?.VITE_APP_ID || 'okinawa-whale-trip';
 
 // ============================================================================
-// 1. 旅程核心資料 (iDiving 沖繩大翅鯨之旅 · 兩團 / 2 教練 + 7 團員)
+// 1. 旅程核心資料 (iDiving 沖繩大翅鯨之旅 · 第 1 團 2 教練 + 7 團員 / 第 2 團 2 教練 + 9 團員)
 // ============================================================================
 
 const TRIP_GROUPS: TripGroup[] = [
@@ -247,6 +248,7 @@ const TRIP_GROUPS: TripGroup[] = [
     label: '第 1 團',
     dateRange: '3/5 – 3/8',
     fullRange: '2027/03/05 (五) – 03/08 (一)',
+    memberCount: 7,
     daysMeta: [
       { isoDate: '2027-03-05', shortDate: '03/05 (五)', dateLabel: '3月5日 週五', sunset: '18:32' },
       { isoDate: '2027-03-06', shortDate: '03/06 (六)', dateLabel: '3月6日 週六', sunset: '18:33' },
@@ -259,6 +261,7 @@ const TRIP_GROUPS: TripGroup[] = [
     label: '第 2 團',
     dateRange: '3/11 – 3/14',
     fullRange: '2027/03/11 (四) – 03/14 (日)',
+    memberCount: 9,
     daysMeta: [
       { isoDate: '2027-03-11', shortDate: '03/11 (四)', dateLabel: '3月11日 週四', sunset: '18:34' },
       { isoDate: '2027-03-12', shortDate: '03/12 (五)', dateLabel: '3月12日 週五', sunset: '18:35' },
@@ -268,7 +271,7 @@ const TRIP_GROUPS: TripGroup[] = [
   },
 ];
 
-// 2 位帶隊教練 + 7 位團員（共 9 位，依隱私以編號編排）
+// 2 位帶隊教練 + 最多 9 位團員（第 1 團 7 位團員、第 2 團 9 位團員，依隱私以編號編排）
 const MEMBERS: Member[] = [
   {
     id: 'coach1',
@@ -398,7 +401,41 @@ const MEMBERS: Member[] = [
       '大家一起人品大爆發吧！',
     ],
   },
+  {
+    id: 'member8',
+    name: '團員 8',
+    role: '潛伴',
+    emoji: '🐬',
+    color: '#0284c7',
+    height: 85,
+    hasCrown: false,
+    quotes: [
+      '保溫瓶、毛巾衣跟防風外套都準備好了！',
+      '期待在慶良間聽到大翅鯨唱歌～',
+      '晚上一起去國際通覓食吃沖繩麵！',
+    ],
+  },
+  {
+    id: 'member9',
+    name: '團員 9',
+    role: '潛伴',
+    emoji: '🫧',
+    color: '#9333ea',
+    height: 87,
+    hasCrown: false,
+    quotes: [
+      '早起集合沒問題，大翅鯨等我！',
+      '出海前一天先把午餐跟暈船藥買齊！',
+      '這趟一定要收穫滿滿美照與回憶！',
+    ],
+  },
 ];
+
+function getGroupMembers(group: TripGroup): Member[] {
+  const coaches = MEMBERS.filter((m) => m.hasCrown);
+  const students = MEMBERS.filter((m) => !m.hasCrown).slice(0, group.memberCount);
+  return [...coaches, ...students];
+}
 
 const BASE_TRIP_DAYS: BaseTripDay[] = [
   {
@@ -1234,6 +1271,7 @@ function sanitizeDecimalInput(val: string): string {
 // ============================================================================
 
 interface CrewPlaygroundProps {
+  members: Member[];
   activeMemberId: string;
   isMemberLocked?: boolean;
   onSelectMember?: (id: string) => void;
@@ -1244,6 +1282,7 @@ interface CrewPlaygroundProps {
 }
 
 function CrewPlayground({
+  members,
   activeMemberId,
   isMemberLocked = false,
   onSelectMember,
@@ -1265,7 +1304,7 @@ function CrewPlayground({
   const actorsRef = useRef(
     MEMBERS.map((m, idx) => ({
       id: m.id,
-      x: 20 + idx * 32,
+      x: 18 + idx * 24,
       dir: idx % 2 === 0 ? 1 : -1,
       speed: 18 + (idx % 4) * 5,
       walking: true,
@@ -1365,7 +1404,7 @@ function CrewPlayground({
   }, [speech]);
 
   const activeMemberObj =
-    MEMBERS.find((m) => m.id === activeMemberId) || MEMBERS[0];
+    members.find((m) => m.id === activeMemberId) || members[0] || MEMBERS[0];
 
   return (
     <div
@@ -1428,7 +1467,7 @@ function CrewPlayground({
 
       <div className="pointer-events-none absolute inset-x-4 bottom-[18px] h-[2px] rounded-full bg-[#bae6fd]" />
 
-      {MEMBERS.map((m) => {
+      {members.map((m) => {
         const isCurrent = m.id === activeMemberId;
         const bodyH = m.height - 32;
         const customAvatar = avatars[m.id];
@@ -3046,6 +3085,7 @@ function getAvatarKey(groupId: string, memberId: string): string {
 }
 
 interface AvatarCropModalProps {
+  members: Member[];
   initialMember: Member | null;
   lockedMemberId: string;
   canEditAllMembers: boolean;
@@ -3058,6 +3098,7 @@ interface AvatarCropModalProps {
 }
 
 function AvatarCropModal({
+  members,
   initialMember,
   lockedMemberId,
   canEditAllMembers,
@@ -3086,8 +3127,8 @@ function AvatarCropModal({
   } | null>(null);
 
   const targetMember = useMemo(
-    () => MEMBERS.find((m) => m.id === targetId) || MEMBERS[0],
-    [targetId]
+    () => members.find((m) => m.id === targetId) || members[0] || MEMBERS[0],
+    [members, targetId]
   );
 
   // 繪製即時頭部裁切預覽
@@ -3263,7 +3304,7 @@ function AvatarCropModal({
               👑 教練權限：可設定自己或協助團員更換頭像
             </p>
             <div className="flex gap-1.5 overflow-x-auto pb-1">
-              {MEMBERS.map((m) => (
+              {members.map((m) => (
                 <button
                   key={m.id}
                   type="button"
@@ -3546,6 +3587,7 @@ function searchLocalFlights(
 interface FlightInfoCardProps {
   activeGroup: TripGroup;
   activeGroupId: string;
+  members: Member[];
   myClaimedMember: Member | null;
   myCustomName?: string;
   isLockedCoach: boolean;
@@ -3571,6 +3613,7 @@ interface FlightInfoCardProps {
 function FlightInfoCard({
   activeGroup,
   activeGroupId,
+  members,
   myClaimedMember,
   myCustomName,
   isLockedCoach,
@@ -3586,9 +3629,9 @@ function FlightInfoCard({
   const coachEditMember = useMemo(
     () =>
       isLockedCoach && coachEditMemberId
-        ? MEMBERS.find((m) => m.id === coachEditMemberId) || null
+        ? members.find((m) => m.id === coachEditMemberId) || null
         : null,
-    [isLockedCoach, coachEditMemberId]
+    [isLockedCoach, coachEditMemberId, members]
   );
 
   const effectiveMember = isLockedCoach ? coachEditMember : myClaimedMember;
@@ -3752,7 +3795,7 @@ function FlightInfoCard({
 
   const coachOverviewList = useMemo(() => {
     if (!isLockedCoach) return [];
-    return MEMBERS.filter((m) => !m.hasCrown)
+    return members.filter((m) => !m.hasCrown)
       .map((m) => ({
         member: m,
         info: flights[`${activeGroupId}_${m.id}`] || null,
@@ -3766,7 +3809,7 @@ function FlightInfoCard({
       }
       return 0;
     });
-  }, [isLockedCoach, flights, activeGroupId]);
+  }, [isLockedCoach, members, flights, activeGroupId]);
 
   const submittedCount = coachOverviewList.filter((item) => item.info).length;
 
@@ -5541,18 +5584,26 @@ export default function App() {
     };
   }, [user]);
 
+  const activeGroupMembers = useMemo(
+    () => getGroupMembers(activeGroup),
+    [activeGroup]
+  );
+
   // 計算目前團別中，本裝置已認領的成員身分
   const myClaimedMemberId = useMemo(() => {
     if (!user) return null;
-    const found = MEMBERS.find(
+    const found = activeGroupMembers.find(
       (m) => claims[`${activeGroupId}_${m.id}`]?.ownerUid === user.uid
     );
     return found ? found.id : null;
-  }, [claims, activeGroupId, user]);
+  }, [claims, activeGroupId, user, activeGroupMembers]);
 
   const myClaimedMember = useMemo(
-    () => (myClaimedMemberId ? MEMBERS.find((m) => m.id === myClaimedMemberId) || null : null),
-    [myClaimedMemberId]
+    () =>
+      myClaimedMemberId
+        ? activeGroupMembers.find((m) => m.id === myClaimedMemberId) || null
+        : null,
+    [myClaimedMemberId, activeGroupMembers]
   );
 
   const isLockedCoach = Boolean(myClaimedMemberId && isCoachMember(myClaimedMemberId));
@@ -5619,7 +5670,7 @@ export default function App() {
       if (!user) return false;
       const canProxy = Boolean(targetMemberId && (isLockedCoach || isCoachUnlocked));
       const targetMember = canProxy
-        ? MEMBERS.find((m) => m.id === targetMemberId) || null
+        ? activeGroupMembers.find((m) => m.id === targetMemberId) || null
         : myClaimedMember;
       if (!targetMember) return false;
 
@@ -5667,7 +5718,7 @@ export default function App() {
         return false;
       }
     },
-    [user, myClaimedMember, isLockedCoach, isCoachUnlocked, activeGroupId]
+    [user, myClaimedMember, isLockedCoach, isCoachUnlocked, activeGroupId, activeGroupMembers]
   );
 
   // 一鍵重置並刪除航班資訊（團員僅清除自己；教練可代清除指定團員）
@@ -6011,7 +6062,9 @@ export default function App() {
   // 教練一鍵解鎖目前團別所有已認領名額
   const handleForceReleaseAllClaims = useCallback(async () => {
     if (!isCoachUnlocked || isClaiming) return;
-    const lockedMembers = MEMBERS.filter((m) => Boolean(claims[`${activeGroupId}_${m.id}`]));
+    const lockedMembers = activeGroupMembers.filter((m) =>
+      Boolean(claims[`${activeGroupId}_${m.id}`])
+    );
     if (lockedMembers.length === 0) return;
     setSyncError(null);
 
@@ -6054,11 +6107,12 @@ export default function App() {
     } finally {
       setIsClaiming(false);
     }
-  }, [isCoachUnlocked, isClaiming, activeGroupId, claims]);
+  }, [isCoachUnlocked, isClaiming, activeGroupId, claims, activeGroupMembers]);
 
   const handleSelectGroup = useCallback(
     (groupId: string) => {
       const targetGroup = TRIP_GROUPS.find((g) => g.id === groupId) || TRIP_GROUPS[0];
+      const targetMembers = getGroupMembers(targetGroup);
       const targetDays = buildTripDays(targetGroup);
       const targetStatus = getTripStatus(
         todayStr,
@@ -6067,26 +6121,29 @@ export default function App() {
       );
       setActiveGroupId(targetGroup.id);
       setSelectedDayIdx(targetStatus.defaultDayIdx);
+      setPreviewMemberId((prev) =>
+        targetMembers.some((m) => m.id === prev) ? prev : targetMembers[0].id
+      );
       setSyncError(null);
     },
     [todayStr]
   );
 
   const activeMember = useMemo(
-    () => MEMBERS.find((m) => m.id === activeMemberId) || MEMBERS[0],
-    [activeMemberId]
+    () => activeGroupMembers.find((m) => m.id === activeMemberId) || activeGroupMembers[0],
+    [activeGroupMembers, activeMemberId]
   );
 
   // 公開顯示名稱對照（僅包含團員明確開啟「公開」的自訂名稱，否則回退預設編號）
   const publicDisplayNames = useMemo(() => {
     const map: Record<string, string> = {};
-    MEMBERS.forEach((m) => {
+    activeGroupMembers.forEach((m) => {
       const rec = claims[`${activeGroupId}_${m.id}`];
       const pubName = rec?.isNamePublic ? rec.customName?.trim() : '';
       map[m.id] = pubName || m.name;
     });
     return map;
-  }, [claims, activeGroupId]);
+  }, [claims, activeGroupId, activeGroupMembers]);
 
   // 當前裝置顯示名稱對照（本人自訂名稱對自己永遠可見；其他團員則嚴格依 isNamePublic 決定）
   const memberDisplayNames = useMemo(() => {
@@ -6220,15 +6277,15 @@ export default function App() {
     [user, isLockedCoach, isCoachUnlocked, activeGroupId, gameScores]
   );
 
-  // 依目前團別解析各成員對應頭像：兩位帶隊教練共用、7 位團員兩團各自獨立
+  // 依目前團別解析各成員對應頭像：兩位帶隊教練共用、各團團員各自獨立
   const groupAvatars = useMemo(() => {
     const mapped: Record<string, string> = {};
-    MEMBERS.forEach((m) => {
+    activeGroupMembers.forEach((m) => {
       const url = avatars[getAvatarKey(activeGroupId, m.id)];
       if (url) mapped[m.id] = url;
     });
     return mapped;
-  }, [avatars, activeGroupId]);
+  }, [avatars, activeGroupId, activeGroupMembers]);
 
   const handleSaveAvatar = useCallback(
     async (memberId: string, dataUrl: string) => {
@@ -6497,8 +6554,9 @@ export default function App() {
 
   const rentalSubmittedCount = useMemo(
     () =>
-      MEMBERS.filter((m) => Boolean(checkData[`${activeGroupId}_${m.id}`]?.rental)).length,
-    [checkData, activeGroupId]
+      activeGroupMembers.filter((m) => Boolean(checkData[`${activeGroupId}_${m.id}`]?.rental))
+        .length,
+    [checkData, activeGroupId, activeGroupMembers]
   );
 
   const toggleCheckItem = (itemId: string) => {
@@ -6652,6 +6710,7 @@ export default function App() {
       {/* ==================== 火柴人頭部貼紙裁切 Modal ==================== */}
       {cropTargetMember && myClaimedMemberId && (
         <AvatarCropModal
+          members={activeGroupMembers}
           initialMember={cropTargetMember}
           lockedMemberId={myClaimedMemberId}
           canEditAllMembers={isLockedCoach}
@@ -6812,7 +6871,8 @@ export default function App() {
             ) : pendingClaimMemberId ? (
               (() => {
                 const pendingMember =
-                  MEMBERS.find((m) => m.id === pendingClaimMemberId) || MEMBERS[0];
+                  activeGroupMembers.find((m) => m.id === pendingClaimMemberId) ||
+                  activeGroupMembers[0];
                 return (
                   <div className="mb-3.5 space-y-2.5 rounded-2xl border-2 border-[#0369a1] bg-[#f0f9ff] p-3.5">
                     <div className="flex items-center justify-between gap-2">
@@ -6907,7 +6967,7 @@ export default function App() {
             )}
 
             <div className="grid grid-cols-3 gap-2">
-              {MEMBERS.map((m) => {
+              {activeGroupMembers.map((m) => {
                 const mKey = `${activeGroupId}_${m.id}`;
                 const claimInfo = claims[mKey];
                 const isMine = Boolean(user && claimInfo?.ownerUid === user.uid);
@@ -7094,7 +7154,7 @@ export default function App() {
                   </div>
 
                   {(() => {
-                    const lockedList = MEMBERS.filter((m) =>
+                    const lockedList = activeGroupMembers.filter((m) =>
                       Boolean(claims[`${activeGroupId}_${m.id}`])
                     );
                     if (lockedList.length === 0) {
@@ -7239,6 +7299,7 @@ export default function App() {
             </div>
 
             <CrewPlayground
+              members={activeGroupMembers}
               activeMemberId={activeMemberId}
               isMemberLocked={isMemberLocked}
               avatars={groupAvatars}
@@ -7447,7 +7508,7 @@ export default function App() {
                 沖繩大翅鯨 4 日行程總覽
               </h1>
               <p className="mt-0.5 text-[14px] text-[#6b7280]">
-                {activeGroup.label}（{activeGroup.fullRange}）· 2 教練 + 7 團員
+                {activeGroup.label}（{activeGroup.fullRange}）· 2 教練 + {activeGroup.memberCount} 團員
               </p>
             </div>
 
@@ -7565,6 +7626,7 @@ export default function App() {
             <FlightInfoCard
               activeGroup={activeGroup}
               activeGroupId={activeGroupId}
+              members={activeGroupMembers}
               myClaimedMember={myClaimedMember}
               myCustomName={
                 myClaimedMember
@@ -7586,7 +7648,7 @@ export default function App() {
             {/* 團隊編成與 LINE 聯繫方式 */}
             <CollapsibleInfoSection
               title="團隊聯繫方式（LINE 為主）"
-              subtitle={`${activeGroup.label}（${activeGroup.dateRange}）· 共 9 位成員`}
+              subtitle={`${activeGroup.label}（${activeGroup.dateRange}）· 共 ${activeGroupMembers.length} 位成員`}
               subtitleClass="text-[#15803d]"
               icon={<MessageCircle className="h-5 w-5" />}
               iconBgClass="bg-[#dcfce7] text-[#06C755]"
@@ -7599,7 +7661,7 @@ export default function App() {
                 <div className="flex items-start gap-2">
                   <Users className="mt-0.5 h-4 w-4 shrink-0 text-[#15803d]" />
                   <span>
-                    <strong>團隊編成：</strong>2 位帶隊教練（潘潘、家輝）＋ 7 位團員（團員 1～7）
+                    <strong>團隊編成：</strong>2 位帶隊教練（潘潘、家輝）＋ {activeGroup.memberCount} 位團員（團員 1～{activeGroup.memberCount}）
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-0.5">
@@ -7689,7 +7751,7 @@ export default function App() {
               badge={
                 isLockedCoach || isCoachUnlocked ? (
                   <span className="rounded-full bg-[#fef3c7] px-2.5 py-1 text-[11px] font-extrabold text-[#92400e]">
-                    👑 {rentalSubmittedCount}/{MEMBERS.length} 已填
+                    👑 {rentalSubmittedCount}/{activeGroupMembers.length} 已填
                   </span>
                 ) : myRentalSelection ? (
                   <span className="rounded-full bg-[#dcfce7] px-2.5 py-1 text-[11px] font-extrabold text-[#15803d]">
@@ -7704,7 +7766,7 @@ export default function App() {
                 activeGroupId={activeGroupId}
                 activeGroupLabel={activeGroup.label}
                 activeGroupDateRange={activeGroup.dateRange}
-                members={MEMBERS}
+                members={activeGroupMembers}
                 myClaimedMember={myClaimedMember}
                 isCoachView={isLockedCoach || isCoachUnlocked}
                 savedMine={myRentalSelection}
@@ -7926,7 +7988,7 @@ export default function App() {
                     👇 尚未認領身分，點選你的編號即可自訂名稱並完成唯一鎖定：
                   </p>
                   <div className="flex gap-1.5 overflow-x-auto pb-1">
-                    {MEMBERS.map((m) => {
+                    {activeGroupMembers.map((m) => {
                       const claimInfo = claims[`${activeGroupId}_${m.id}`];
                       const isClaimedByOther = Boolean(
                         claimInfo && (!user || claimInfo.ownerUid !== user.uid)
